@@ -1213,6 +1213,15 @@ h2 {
     gap: 6px;
   }
 }
+.review-section {
+  margin-block: 2rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+}
+.review-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .agenda-overview {
   margin-bottom: 24px;
 }

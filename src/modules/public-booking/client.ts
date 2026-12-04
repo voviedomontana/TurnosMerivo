@@ -42,7 +42,7 @@ export async function publicFetch(
 }
 export async function publicCommand(
   base: string,
-  purpose: "create" | "cancel" | "reschedule",
+  purpose: "create" | "cancel" | "reschedule" | "review",
   resource: string,
   path: string,
   body: unknown,
@@ -55,7 +55,7 @@ export async function publicCommand(
       turnstile: z
         .object({
           site_key: z.string(),
-          action: z.enum(["create", "cancel", "reschedule"]),
+          action: z.enum(["create", "cancel", "reschedule", "review"]),
           cdata: z.uuid(),
         })
         .optional(),

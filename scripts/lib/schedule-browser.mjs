@@ -260,7 +260,7 @@ export async function runScheduleBrowser({
           "If-Match": '"1"',
         })
       ).status,
-      403,
+      412,
     );
     assert.equal(
       (await api(`/staff/${other}/schedule`, null, users[2], "GET")).status,
@@ -312,18 +312,51 @@ export async function runScheduleBrowser({
     await p.goto(route);
     await expect(
       p.getByRole("form", { name: "Semana de atención" }),
-    ).toHaveCount(0);
+    ).toHaveCount(1);
     await expect(p.getByRole("form", { name: "Nueva excepción" })).toHaveCount(
-      0,
+      1,
     );
     await expect(
       p.getByText("Motivo privado individual", { exact: true }),
     ).toHaveCount(0);
     await expect(p.getByLabel("Profesional").locator("option")).toHaveCount(1);
+    await expect(
+      p.getByLabel("Aplicar a todo el negocio", { exact: true }),
+    ).toHaveCount(0);
+    const ownWeek = p.getByRole("form", { name: "Semana de atención" });
+    await ownWeek.getByLabel("Vigente desde", { exact: true }).fill(day);
+    await ownWeek
+      .getByLabel(names[weekday - 1], { exact: true })
+      .fill("09:00-13:00, 14:00-18:00");
+    await ownWeek
+      .getByRole("button", { name: "Guardar semana", exact: true })
+      .click();
+    await expect(p.getByRole("status")).toContainText("Configuración guardada");
+    assert.equal(
+      sql(
+        `select count(*) from public.audit_logs where business_id='${b}' and actor_user_id='${users[2].id}' and action='schedule.plan.save'`,
+      ),
+      "1",
+    );
+    assert.equal(
+      (
+        await api(
+          "/schedule-exceptions",
+          {
+            id: randomUUID(),
+            data: { date: day, kind: "closed", intervals: [] },
+          },
+          users[2],
+          "POST",
+          { "Idempotency-Key": randomUUID(), "If-Match": '"1"' },
+        )
+      ).status,
+      403,
+    );
     await barber.close();
     assert.equal(errors, 0);
     console.log(
-      "Scheduling UI/HTTP PASS: weekly plan, grid, personal/global precedence, blocks, override, explicit preview-only, replay/trace, 428/412 draft, barber own/no reasons, mobile.",
+      "Scheduling UI/HTTP PASS: weekly plan, grid, personal/global precedence, blocks, override, replay/trace, 428/412 draft, barber own edit, global denial, private reasons and mobile.",
     );
   } catch (error) {
     throw Error(`Scheduling ${checkpoint}: ${error.message.split("\n")[0]}`);

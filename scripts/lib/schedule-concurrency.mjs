@@ -200,8 +200,63 @@ export async function runScheduleConcurrency({ sql, dbName, prefix }) {
       ) > 0,
     );
     passed++;
+    const barber = randomUUID(),
+      barberMember = randomUUID();
+    sql(`insert into auth.users(id,email,email_confirmed_at) values('${barber}','own-${barber}@example.test',now());
+      insert into public.business_members(id,business_id,user_id,role) values('${barberMember}','${b}','${barber}','barber');
+      update public.staff_members set member_id='${barberMember}' where id='${staff}';`);
+    const ownClaims = claims(barber).replace('"aal2"', '"aal1"');
+    const currentVersion = () =>
+      Number(
+        sql(`select version from public.staff_members where id='${staff}'`),
+      );
+    const ownPlanId = randomUUID(),
+      ownKey = randomUUID();
+    const ownReplay = plan(currentVersion(), ownPlanId, ownKey);
+    holder = await hold(ownClaims + ownReplay);
+    waiter = connection();
+    waiter.send(ownClaims + ownReplay);
+    await waiting(waiter);
+    await holder.finish("commit;");
+    assert.equal((await waiter.finish()).code, 0);
+    assert.equal(
+      sql(
+        `select count(*) from public.audit_logs where entity_id='${ownPlanId}'`,
+      ),
+      "1",
+    );
+    passed++;
+    for (const change of [
+      `update public.business_members set status='suspended' where id='${barberMember}';`,
+      `update public.staff_members set member_id=null where id='${staff}';`,
+    ]) {
+      sql(
+        `update public.business_members set status='active' where id='${barberMember}';update public.staff_members set member_id='${barberMember}' where id='${staff}';`,
+      );
+      const expected = currentVersion();
+      holder = await hold(
+        `select id from public.businesses where id='${b}' for update;`,
+      );
+      waiter = connection();
+      waiter.send(ownClaims + plan(expected));
+      await waiting(waiter);
+      await holder.finish(change + "commit;");
+      reject(await waiter.finish(), "PT404");
+      passed++;
+    }
+    sql(
+      `update public.staff_members set member_id='${barberMember}' where id='${staff}';`,
+    );
+    const expected = currentVersion();
+    holder = await hold(claims(owner) + plan(expected));
+    waiter = connection();
+    waiter.send(ownClaims + plan(expected));
+    await waiting(waiter);
+    await holder.finish("commit;");
+    reject(await waiter.finish(), "PT412");
+    passed++;
     console.log(
-      `Schedule concurrency PASS: ${passed} independent-connection scenarios; editors, role revocation, catalogue, global initialization, replay and purge.`,
+      `Schedule concurrency PASS: ${passed} independent-connection scenarios; editors, role revocation, catalogue, global initialization, replay, purge and four own-barber races.`,
     );
     return passed;
   } finally {

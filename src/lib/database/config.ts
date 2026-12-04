@@ -1,3 +1,32 @@
+import { X509Certificate } from "node:crypto";
+
+export function parseAppServerDatabaseSsl(
+  url: string,
+  certificate?: string,
+): false | { rejectUnauthorized: true; ca?: string } {
+  if (["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
+    return false;
+  }
+  if (!certificate) return { rejectUnauthorized: true };
+  try {
+    const pem = certificate.trim();
+    if (
+      Buffer.byteLength(certificate, "utf8") > 16_384 ||
+      !/^-----BEGIN CERTIFICATE-----\r?\n[A-Za-z0-9+/=\r\n]+\r?\n-----END CERTIFICATE-----$/.test(
+        pem,
+      ) ||
+      !new X509Certificate(pem).ca
+    ) {
+      throw new Error("Invalid certificate");
+    }
+    return { rejectUnauthorized: true, ca: pem };
+  } catch {
+    throw new Error(
+      "Invalid DATABASE_SSL_CA. Use a single public CA certificate in PEM format with actual newlines (maximum 16 KiB).",
+    );
+  }
+}
+
 export function parseAppServerDatabaseUrl(
   value?: string,
   projectRef?: string,

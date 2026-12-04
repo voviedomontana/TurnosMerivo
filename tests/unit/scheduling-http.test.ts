@@ -98,10 +98,18 @@ describe("scheduling transport and input", () => {
     expect(await response.text()).not.toContain("sensitive SQL detail");
   });
   it("returns ETag, stable ID/key and request UUID", async () => {
-    mock.query.mockResolvedValue({
-      data: { id, staff_id: staffId, version: 2, kind: "plan", action: "save" },
-      error: null,
-    });
+    mock.query
+      .mockResolvedValueOnce({ data: { can_manage: true } })
+      .mockResolvedValue({
+        data: {
+          id,
+          staff_id: staffId,
+          version: 2,
+          kind: "plan",
+          action: "save",
+        },
+        error: null,
+      });
     const response = await handleScheduleRequest(request('"1"'), {
       businessId,
       staffId,
@@ -113,5 +121,34 @@ describe("scheduling transport and input", () => {
       "write_schedule",
       expect.objectContaining({ p_expected: 1, p_id: id, p_key: key }),
     );
+  });
+  it("denies an unauthorized target before malformed If-Match", async () => {
+    mock.query.mockResolvedValue({
+      error: { code: "PT404", message: "NOT_FOUND" },
+    });
+    const response = await handleScheduleRequest(request("invalid"), {
+      businessId,
+      staffId,
+      kind: "plan",
+    });
+    expect(response.status).toBe(404);
+    expect(mock.query).toHaveBeenCalledTimes(1);
+    expect(mock.query).toHaveBeenCalledWith(
+      "read_schedule",
+      expect.objectContaining({ p_staff_id: staffId }),
+    );
+  });
+  it("refuses inactive read-only profiles before attempting writes", async () => {
+    mock.query.mockResolvedValue({ data: { can_manage: false } });
+    expect(
+      (
+        await handleScheduleRequest(request('"1"'), {
+          businessId,
+          staffId,
+          kind: "plan",
+        })
+      ).status,
+    ).toBe(403);
+    expect(mock.query).toHaveBeenCalledTimes(1);
   });
 });

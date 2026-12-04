@@ -89,6 +89,15 @@ export async function handleScheduleRequest(
         { headers },
       );
     }
+    // Authorize the actual personal/global target before parsing preconditions.
+    if (staffId) {
+      const access = z
+        .object({ can_manage: z.boolean() })
+        .parse(await call("read_schedule", { p_staff_id: staffId }));
+      if (!access.can_manage) throw new AccessError("FORBIDDEN", 403);
+    } else {
+      await call("read_calendar_control", {});
+    }
     const envelope = z
       .object({
         id: z.uuidv4(),

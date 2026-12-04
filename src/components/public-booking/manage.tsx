@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PrivateReviewForm } from "./review";
 import { publicFetch, publicCommand } from "@/modules/public-booking/client";
 import {
   managementSchema,
@@ -156,6 +157,12 @@ export function PublicManage({ slug, id }: { slug: string; id: string }) {
           >
             Actualizar mi turno
           </Button>
+          <PrivateReviewForm
+            key={detail.version}
+            slug={slug}
+            id={id}
+            version={detail.version}
+          />
           {detail.can_reschedule && (
             <form
               className="access-form"

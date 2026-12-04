@@ -38,7 +38,7 @@ select ok(not exists (
 ),'no alternate application view exposes private tables');
 select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname='api' and has_function_privilege('authenticated',p.oid,'EXECUTE')$$,
- $$values ('me'),('list_members'),('invite_member'),('update_member'),('accept_invitation'),('manage_invitation'),('read_business_private'),('prepare_member_auth_invite'),('list_members_page'),('write_catalog'),('list_catalog'),('write_customer'),('read_customer'),('list_customers_page'),('list_schedule_staff'),('read_schedule'),('read_calendar_control'),('write_schedule'),('schedule_preview_source'),('manage_appointment'),('read_appointment'),('list_appointments_page'),('appointment_preview_source')$$,
+ $$values ('me'),('list_members'),('invite_member'),('update_member'),('accept_invitation'),('manage_invitation'),('read_business_private'),('prepare_member_auth_invite'),('list_members_page'),('write_catalog'),('list_catalog'),('write_customer'),('read_customer'),('list_customers_page'),('list_schedule_staff'),('read_schedule'),('read_calendar_control'),('write_schedule'),('schedule_preview_source'),('manage_appointment'),('read_appointment'),('list_appointments_page'),('appointment_preview_source'),('read_attendance'),('mark_attendance'),('list_attendance_page'),('list_private_reviews_page')$$,
  'executable session RPC surface is explicitly inventoried');
 
 set local role authenticated;

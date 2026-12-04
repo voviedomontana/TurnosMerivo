@@ -58,6 +58,9 @@ export default async function AgendaPage({
         <p>Organizá los turnos de tu negocio y confirmá cada horario.</p>
       </section>
       <AgendaManager businessId={businessId} {...loaded} />
+      <Link className="back-link" href={`/app/${businessId}/asistencia`}>
+        Registrar llegadas y ausencias →
+      </Link>
     </>
   );
 }

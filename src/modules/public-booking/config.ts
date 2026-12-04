@@ -42,8 +42,9 @@ export function publicConfig(
       })
       .safeParse({
         siteKey: env.PUBLIC_BOOKING_TURNSTILE_SITE_KEY,
-        secret: env.PUBLIC_BOOKING_TURNSTILE_SECRET,
-        encoded: env.PUBLIC_BOOKING_NETWORK_KEY,
+        secret:
+          env.BOOKING_TURNSTILE_SECRET || env.PUBLIC_BOOKING_TURNSTILE_SECRET,
+        encoded: env.BOOKING_NETWORK_KEY || env.PUBLIC_BOOKING_NETWORK_KEY,
       });
     if (!credentials.success) throw Error("PUBLIC_BOOKING_DISABLED");
     const { siteKey, secret, encoded } = credentials.data;
@@ -60,11 +61,13 @@ export function publicConfig(
     .safeParse(
       mode === "discardable"
         ? env.PUBLIC_BOOKING_TEST_CHALLENGE_KEY
-        : env.PUBLIC_BOOKING_CHALLENGE_KEY,
+        : env.BOOKING_CHALLENGE_KEY || env.PUBLIC_BOOKING_CHALLENGE_KEY,
     );
   if (!parsed.success) throw Error("PUBLIC_BOOKING_DISABLED");
   const challenge = parsed.data;
-  const keyring = parseKeyring(env.PUBLIC_BOOKING_ENCRYPTION_KEYS ?? "");
+  const keyring = parseKeyring(
+    env.BOOKING_ENCRYPTION_KEYS || env.PUBLIC_BOOKING_ENCRYPTION_KEYS || "",
+  );
   if (
     networkKey &&
     (networkKey.equals(Buffer.from(challenge, "base64url")) ||

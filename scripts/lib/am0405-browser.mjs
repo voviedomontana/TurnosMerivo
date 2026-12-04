@@ -17,6 +17,8 @@ import { createServerClient } from "@supabase/ssr";
 import { chromium, expect } from "@playwright/test";
 import { runCatalogBrowser } from "./catalog-browser.mjs";
 import { runCustomerBrowser } from "./customer-browser.mjs";
+import { runAttendanceBrowser } from "./attendance-browser.mjs";
+import { runPrivateReviewBrowser } from "./private-review-browser.mjs";
 import { runScheduleBrowser } from "./schedule-browser.mjs";
 import { runPublicCatalogBrowser } from "./public-catalog-browser.mjs";
 import { runPublicBookingBrowser } from "./public-booking-browser.mjs";
@@ -437,6 +439,8 @@ export async function runAm0405Browser({
       });
       checkpoint = "internal appointment browser and HTTP";
       await runAppointmentBrowser({ browser, origin, jar, users, sql });
+      checkpoint = "attendance browser and HTTP";
+      await runAttendanceBrowser({ browser, origin, jar, users, sql });
     }
     checkpoint = "public catalog browser and HTTP";
     await runPublicCatalogBrowser({ browser, origin, sql });
@@ -452,6 +456,8 @@ export async function runAm0405Browser({
     sql("update app.public_booking_runtime set disposable=false;");
     checkpoint = "public booking browser and HTTP";
     await runPublicBookingBrowser({ browser, origin, sql, users });
+    checkpoint = "private review browser and HTTP";
+    await runPrivateReviewBrowser({ browser, origin, sql, users, jar });
     if (!publicFocus)
       console.log(
         "Server Action PASS: attempt UUID matches SSR header, audit and replay origin; administration works outside first page.",

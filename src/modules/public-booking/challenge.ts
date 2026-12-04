@@ -3,7 +3,7 @@ import { z } from "zod";
 const schema = z
   .object({
     slug: z.string(),
-    purpose: z.enum(["create", "cancel", "reschedule"]),
+    purpose: z.enum(["create", "cancel", "reschedule", "review"]),
     resource: z.uuid(),
     nonce: z.uuid(),
     expires_at: z.iso.datetime(),
@@ -12,7 +12,7 @@ const schema = z
 export function issueChallenge(
   key: Buffer,
   slug: string,
-  purpose: "create" | "cancel" | "reschedule",
+  purpose: "create" | "cancel" | "reschedule" | "review",
   resource: string,
   now = Date.now(),
 ) {

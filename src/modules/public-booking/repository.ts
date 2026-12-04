@@ -10,6 +10,8 @@ export class PublicBookingError extends Error {
   }
 }
 const known = new Set([
+  "REVIEW_NOT_FINISHED",
+  "REVIEW_ALREADY_SUBMITTED",
   "NOT_FOUND",
   "VALIDATION_ERROR",
   "PRECONDITION_FAILED",

@@ -9,6 +9,11 @@ import { issueChallenge, verifyChallenge } from "./challenge";
 import { openToken, sealToken, envelopeSchema } from "./crypto";
 import { publicQuery, PublicBookingError } from "./repository";
 import {
+  reviewInput,
+  reviewStatus,
+  reviewReceipt,
+} from "@/modules/reviews/schemas";
+import {
   secret,
   createInput,
   changeInput,
@@ -100,7 +105,7 @@ export async function handlePublicBooking(
     if (p.kind === "challenge") {
       const body = z
         .object({
-          purpose: z.enum(["create", "cancel", "reschedule"]),
+          purpose: z.enum(["create", "cancel", "reschedule", "review"]),
           resource: uuid,
         })
         .strict()
@@ -208,6 +213,17 @@ export async function handlePublicBooking(
     if (p.kind === "manage" && request.method === "GET") {
       if (!token || !secret.safeParse(token).success)
         throw new PublicBookingError("NOT_FOUND", 404);
+      if (p.action === "review") {
+        validatingResponse = true;
+        return respond(
+          reviewStatus.parse(
+            await query(
+              "select app_internal.public_review_status($1,$2::uuid,$3) as value",
+              [p.slug, p.id!, token],
+            ),
+          ),
+        );
+      }
       if (p.action === "availability") {
         const input = z
           .object({
@@ -323,7 +339,7 @@ export async function handlePublicBooking(
     if (p.kind === "manage") {
       if (!token || !secret.safeParse(token).success)
         throw new PublicBookingError("NOT_FOUND", 404);
-      const action = z.enum(["cancel", "reschedule"]).parse(p.action),
+      const action = z.enum(["cancel", "reschedule", "review"]).parse(p.action),
         proof = verifyChallenge(
           config.challenge,
           request.headers.get("x-merivo-challenge") ?? "",
@@ -361,6 +377,26 @@ export async function handlePublicBooking(
               );
       if (expected !== null)
         z.number().int().min(1).max(2147483647).parse(expected);
+      if (action === "review") {
+        const input = reviewInput.parse(await readJsonBody(request));
+        validatingResponse = true;
+        return respond(
+          reviewReceipt.parse(
+            await query(
+              "select app_internal.submit_private_review($1,$2::uuid,$3,$4::uuid,$5::integer,$6::integer,$7) as value",
+              [
+                p.slug,
+                p.id!,
+                token,
+                key,
+                expected,
+                input.rating,
+                input.comment ?? null,
+              ],
+            ),
+          ),
+        );
+      }
       const data = changeInput.parse(await readJsonBody(request));
       if (
         (action === "cancel" && (data.starts_at || data.quote_id)) ||
@@ -437,6 +473,9 @@ export async function handlePublicBooking(
             ? new PublicBookingError("CHALLENGE_INVALID", 403)
             : new PublicBookingError("UNAVAILABLE", 503);
     const messages: Record<string, string> = {
+      REVIEW_NOT_FINISHED:
+        "Podrás dejar tu reseña después del horario de finalización.",
+      REVIEW_ALREADY_SUBMITTED: "Ya enviaste una reseña para este turno.",
       NOT_FOUND: "No encontramos un acceso válido para ese turno o intento.",
       RATE_LIMITED: "Llegaste al límite de intentos. Esperá un minuto.",
       SLOT_TAKEN: "Ese horario se acaba de ocupar. Consultá nuevamente.",

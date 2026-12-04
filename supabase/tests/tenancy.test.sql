@@ -148,7 +148,7 @@ select ok(not exists (
   where has_table_privilege('authenticated', 'public.' || t, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
 ), 'session table privileges are read-only across every base table');
 select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname in ('app','api','app_internal') and p.prosecdef), 42::bigint, 'the S1/S2 and security-fix catalogued definer capabilities exist');
+ where n.nspname in ('app','api','app_internal') and p.prosecdef), 51::bigint, 'the reviewed capabilities include attendance, own-schedule guards and private feedback');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname in ('app','api','app_internal') and p.proowner <> 'postgres'::regrole), 'application functions retain their reviewed owner');
 

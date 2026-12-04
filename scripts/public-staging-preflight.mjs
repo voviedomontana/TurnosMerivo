@@ -107,9 +107,21 @@ try {
       "PUBLIC_BOOKING_NETWORK_KEY",
       "PUBLIC_BOOKING_TURNSTILE_SITE_KEY",
       "PUBLIC_BOOKING_TURNSTILE_SECRET",
-    ].every((name) => Boolean(env[name]?.trim())),
+    ].every((name) => {
+      const privateName = name.replace(/^PUBLIC_BOOKING_/, "BOOKING_");
+      const value = [
+        "PUBLIC_BOOKING_TURNSTILE_SITE_KEY",
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      ].includes(name)
+        ? env[name]
+        : env[privateName] || env[name];
+      return Boolean(value?.trim());
+    }),
   );
-  check("recovery_key_not_in_application", !env.PUBLIC_BOOKING_RECOVERY_KEY);
+  check(
+    "recovery_key_not_in_application",
+    !env.PUBLIC_BOOKING_RECOVERY_KEY && !env.BOOKING_RECOVERY_KEY,
+  );
 } catch {
   check("target_file_valid", false);
 }

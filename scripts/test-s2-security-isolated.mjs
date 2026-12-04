@@ -10,6 +10,8 @@ import { runCatalogConcurrency } from "./lib/catalog-concurrency.mjs";
 import { runCustomerConcurrency } from "./lib/customer-concurrency.mjs";
 import { runScheduleConcurrency } from "./lib/schedule-concurrency.mjs";
 import { runAppointmentConcurrency } from "./lib/appointment-concurrency.mjs";
+import { runAttendanceConcurrency } from "./lib/attendance-concurrency.mjs";
+import { runPrivateReviewConcurrency } from "./lib/private-review-concurrency.mjs";
 import { runPublicBookingConcurrency } from "./lib/public-booking-concurrency.mjs";
 import { runDataApiContract } from "./lib/data-api-contract.mjs";
 import {
@@ -340,6 +342,18 @@ try {
     total += count;
     console.log(`${file}: ${count} assertions passed (rolled back).`);
   }
+  stage = "private review independent connections";
+  const reviewCases = await runPrivateReviewConcurrency({
+    sql,
+    dbName: names.db,
+    prefix,
+  });
+  stage = "attendance independent connections";
+  const attendanceCases = await runAttendanceConcurrency({
+    sql,
+    dbName: names.db,
+    prefix,
+  });
   stage = "public booking independent connections";
   const publicBookingCases = await runPublicBookingConcurrency({
     sql,
@@ -674,7 +688,7 @@ try {
   stage = "A-M06 HTTP retention integration";
   await runAm06Integration({ sql, rest, users, call });
   console.log(
-    `PASS: ${total} pgTAP assertions; ${concurrentCases + ttlCases + catalogCases + customerCases + scheduleCases + appointmentCases + publicBookingCases} independent-connection scenarios (${ttlCases} A-M06, ${catalogCases} catalog, ${customerCases} customers, ${scheduleCases} scheduling, ${appointmentCases} appointments, ${publicBookingCases} public booking); real password login, TOTP aal2, selector, private/table reads, tenant isolation, roles, invitation acceptance, LAST_OWNER HTTP 409 and failed-write rollback.`,
+    `PASS: ${total} pgTAP assertions; ${concurrentCases + ttlCases + catalogCases + customerCases + scheduleCases + appointmentCases + publicBookingCases + attendanceCases + reviewCases} independent-connection scenarios (${ttlCases} A-M06, ${catalogCases} catalog, ${customerCases} customers, ${scheduleCases} scheduling, ${appointmentCases} appointments, ${publicBookingCases} public booking, ${attendanceCases} attendance, ${reviewCases} private reviews); real password login, TOTP aal2, selector, private/table reads, tenant isolation, roles, invitation acceptance, LAST_OWNER HTTP 409 and failed-write rollback.`,
   );
 } catch (error) {
   // Assertion messages are constant descriptions; never serialize actual sessions.

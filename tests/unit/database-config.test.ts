@@ -1,5 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { parseAppServerDatabaseUrl } from "@/lib/database/config";
+import { rootCertificates } from "node:tls";
+import {
+  parseAppServerDatabaseSsl,
+  parseAppServerDatabaseUrl,
+} from "@/lib/database/config";
+
+describe("database TLS configuration", () => {
+  const remote =
+    "postgresql://app_server:synthetic@db.example.invalid/postgres";
+  const ca = rootCertificates[0];
+
+  it("keeps remote chain and hostname verification enabled without a custom CA", () => {
+    expect(parseAppServerDatabaseSsl(remote)).toEqual({
+      rejectUnauthorized: true,
+    });
+  });
+  it("accepts a public X.509 CA with actual LF or CRLF newlines", () => {
+    for (const pem of [ca, ca.replace(/\n/g, "\r\n")]) {
+      expect(parseAppServerDatabaseSsl(remote, `  ${pem}\n`)).toEqual({
+        rejectUnauthorized: true,
+        ca: pem.trim(),
+      });
+    }
+  });
+  it.each([
+    "not-a-certificate",
+    ca.replace(/\n/g, "\\n"),
+    `${ca}\n${ca}`,
+    `${ca}\n-----BEGIN PRIVATE KEY-----\nsynthetic\n-----END PRIVATE KEY-----`,
+    "-----BEGIN CERTIFICATE-----\naW52YWxpZA==\n-----END CERTIFICATE-----",
+    " ".repeat(16_385),
+  ])(
+    "rejects malformed, oversized or mixed material without echoing it %#",
+    (pem) => {
+      expect(() => parseAppServerDatabaseSsl(remote, pem)).toThrow(
+        /^Invalid DATABASE_SSL_CA\. Use a single public CA certificate in PEM format with actual newlines \(maximum 16 KiB\)\.$/,
+      );
+    },
+  );
+  it.each(["localhost", "127.0.0.1", "[::1]"])(
+    "preserves the existing loopback development connection for %s",
+    (hostname) => {
+      expect(
+        parseAppServerDatabaseSsl(
+          `postgresql://app_server:synthetic@${hostname}:54322/postgres`,
+          ca,
+        ),
+      ).toBe(false);
+    },
+  );
+});
 
 describe("restricted server connection", () => {
   const ref = "abcdefghijklmnopqrst";

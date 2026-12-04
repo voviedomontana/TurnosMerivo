@@ -64,6 +64,22 @@ afterEach(() => {
   }
 });
 describe("offline staging preflight", () => {
+  it("accepts private aliases and rejects either recovery key in the application", () => {
+    const changes: Record<string, string> = {};
+    for (const suffix of [
+      "ENCRYPTION_KEYS",
+      "CHALLENGE_KEY",
+      "NETWORK_KEY",
+      "TURNSTILE_SECRET",
+    ]) {
+      changes["BOOKING_" + suffix] = "synthetic-private";
+      changes["PUBLIC_BOOKING_" + suffix] = "";
+    }
+    expect(run(changes).status).toBe(0);
+    expect(
+      run({ ...changes, BOOKING_RECOVERY_KEY: "synthetic-recovery" }).status,
+    ).toBe(2);
+  });
   it("checks declared target consistency without certifying deployment or credentials", () => {
     const result = run();
     expect(result.status).toBe(0);

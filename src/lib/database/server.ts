@@ -1,6 +1,6 @@
 import "server-only";
 import postgres from "postgres";
-import { parseAppServerDatabaseUrl } from "./config";
+import { parseAppServerDatabaseSsl, parseAppServerDatabaseUrl } from "./config";
 
 let connection: ReturnType<typeof postgres> | undefined;
 
@@ -11,15 +11,13 @@ export function getAppServerDatabase() {
   );
   if (!url) return null;
   if (!connection) {
-    const hostname = new URL(url).hostname;
-    const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
     connection = postgres(url, {
       max: 2,
       prepare: false,
       connect_timeout: 5,
       idle_timeout: 20,
       max_lifetime: 60 * 10,
-      ssl: local ? false : { rejectUnauthorized: true },
+      ssl: parseAppServerDatabaseSsl(url, process.env.DATABASE_SSL_CA),
       onnotice: () => {},
     });
   }

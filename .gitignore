@@ -5,6 +5,8 @@ out/
 coverage/
 playwright-report/
 test-results/
+# Operator credentials must never live in a test runner's cleanup directory.
+.private/
 .env*
 !.env.example
 *.tsbuildinfo

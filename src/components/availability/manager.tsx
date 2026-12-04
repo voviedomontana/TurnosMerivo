@@ -76,6 +76,8 @@ export function ScheduleManager({
   const intent = useRef<{ signature: string; id: string; key: string } | null>(
     null,
   );
+  // Older RPC responses granted can_manage only to owner/admin.
+  const canManageGlobal = data.can_manage_global ?? data.can_manage;
   async function call(path: string, options?: RequestInit) {
     const r = await fetch(base + path, {
       ...options,
@@ -290,21 +292,25 @@ export function ScheduleManager({
               <li key={c.id}>
                 <Link
                   className="back-link"
-                  href={`/app/${businessId}/agenda?appointment=${c.id}`}
+                  href={
+                    canManageGlobal
+                      ? `/app/${businessId}/agenda?appointment=${c.id}`
+                      : `/app/${businessId}/asistencia`
+                  }
                 >
                   {new Intl.DateTimeFormat("es-AR", {
                     timeZone: data.timezone,
                     dateStyle: "short",
                     timeStyle: "short",
                   }).format(new Date(c.starts_at))}{" "}
-                  · Abrir turno
+                  · {canManageGlobal ? "Abrir turno" : "Ver mis turnos"}
                 </Link>
               </li>
             ))}
           </ul>
           <p className="field-hint">
-            Se muestran hasta 20 referencias. Consultá la agenda para revisar el
-            rango completo.
+            Se muestran hasta 20 referencias. Revisá los turnos antes de reducir
+            la jornada.
           </p>
         </section>
       )}
@@ -508,10 +514,12 @@ export function ScheduleManager({
                 Motivo privado
                 <textarea name="reason" maxLength={500} />
               </label>
-              <label className="check-label">
-                <input name="global" type="checkbox" />
-                Aplicar a todo el negocio
-              </label>
+              {canManageGlobal && (
+                <label className="check-label">
+                  <input name="global" type="checkbox" />
+                  Aplicar a todo el negocio
+                </label>
+              )}
               <p className="field-hint">
                 Un cierre del negocio prevalece sobre aperturas individuales.
               </p>
@@ -535,7 +543,7 @@ export function ScheduleManager({
                   .join(", ")}
               </p>
               {e.reason && <p className="field-hint">{e.reason}</p>}
-              {data.can_manage && (
+              {data.can_manage && (e.staff_id !== null || canManageGlobal) && (
                 <Button
                   disabled={busy}
                   variant="outline"
@@ -617,10 +625,12 @@ export function ScheduleManager({
                 Motivo privado
                 <textarea name="reason" maxLength={500} />
               </label>
-              <label className="check-label">
-                <input name="global" type="checkbox" />
-                Aplicar a todo el negocio
-              </label>
+              {canManageGlobal && (
+                <label className="check-label">
+                  <input name="global" type="checkbox" />
+                  Aplicar a todo el negocio
+                </label>
+              )}
               <p className="field-hint">
                 Horas en {data.timezone}. Si se repite una hora, se usa la
                 primera ocurrencia. Las horas inexistentes se rechazan.
@@ -647,7 +657,7 @@ export function ScheduleManager({
                 }).format(new Date(b.end))}
               </p>
               {b.reason && <p className="field-hint">{b.reason}</p>}
-              {data.can_manage && (
+              {data.can_manage && (b.staff_id !== null || canManageGlobal) && (
                 <Button
                   disabled={busy}
                   variant="outline"

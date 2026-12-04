@@ -1,5 +1,140 @@
 # Registro de cambios de especificación
 
+## 2026-12-04 — Preparación revisada del release de staging
+
+Inventario completo, revisión de patrones/alta entropía/privacidad y comparación
+contra valores privados reales sin coincidencias. Nueva regresión: 316 unit tests,
+672 pgTAP, 71 escenarios concurrentes y HTTP/E2E PASS; lint, formato, tipos y build
+PASS. Destinos remotos y protección comprobados antes de publicar, main intacta,
+gate cerrado. Inventario y alcance en STAGING_RELEASE_READINESS_REPORT.md.
+
+## 2026-12-04 — Conexión app_server de staging configurada
+
+Pedido explícito «conectalo»: habilitado LOGIN del rol técnico existente con una
+credencial exclusiva SCRAM, sin ampliar grants/membresías. TLS e identidad reales
+PASS; tres lecturas de tablas denegadas y gate cerrado. URL como Secret y CA como
+Config sólo Preview/rama; respaldo cifrado externo restaurado y ACL comprobada.
+Sin deploy, cambios de negocio, usuarios/MFA o migraciones. La conexión desde
+Vercel sigue pendiente del release; informe STAGING_APP_SERVER_CONNECTION_REPORT.md.
+
+## 2026-12-04 — Custodia externa y claves operativas de staging
+
+Carpeta externa elegida por el propietario: ACL restringida a usuario Windows y
+SYSTEM, respaldo AES-GCM y recuperación en subcarpetas separadas, sin sobrescrituras.
+Restauración desde disco, canario, rotación retenida y rechazo de clave incorrecta
+PASS. Tres claves independientes cargadas sólo como Secrets de Preview/rama;
+recuperación fuera de Vercel. Limitación de un solo equipo documentada, sin prometer
+recuperación ante pérdida del dispositivo. Sin cambios de cuentas/MFA/roles, gate,
+código funcional o despliegues. Informe: STAGING_EXTERNAL_KEY_CUSTODY_REPORT.md.
+
+## 2026-12-04 — Turnstile y configuración cargados a Preview de staging
+
+Vercel CLI autorizada por el propietario. Se cargaron seis variables nuevas sólo
+en Preview/codex-staging-readiness, Secret de Turnstile como sensitive y sin
+sobrescribir valores. Compatibilidad de nombres BOOKING_ privados con aliases
+anteriores por rechazo del prefijo PUBLIC_ para secretos de la CLI; preflight y
+cinco pruebas nuevas conservan fallos cerrados. 316 unit tests, lint, typecheck y
+build PASS nuevos. .private se excluye del lint. Sin deploy, commit, push, nuevas
+migraciones o apertura pública. Informe: STAGING_PREVIEW_CONFIGURATION_REPORT.md.
+
+## 2026-12-04 — Credencial Turnstile reconocida y archivos separados
+
+Secret key guardada por el usuario en el archivo de Site key: identificada mediante
+Siteverify con respuesta sintética inválida y control de secreto inválido. Archivo
+movido al destino privado correcto sin sobrescribir otra credencial; Site key
+pública restaurada y prueba repetida. Ambas claves fuera de Git. Sin desafíos
+reales aceptados, cambios de Vercel o apertura del gate; integración alojada aún
+pendiente. Evidencia y límites en STAGING_TURNSTILE_SETUP.md.
+
+## 2026-12-04 — Widget Turnstile de staging verificado
+
+Cuenta y widget creados por el propietario tras preparar el formulario. Verificado
+merivo-turnos-staging, Managed, hostname exacto de la rama y sin pre-clearance.
+Site key pública guardada sólo en destino ignorado; Secret key pendiente de custodia
+privada por el operador. No se cambiaron DNS, cuentas/MFA, hosting o gate; no hay
+prueba alojada ni reservas reales habilitadas. Estado en STAGING_TURNSTILE_SETUP.md.
+
+## 2026-12-04 — Credenciales de staging verificadas
+
+Tras corregir el archivo privado, Secret API key sb_secret validada mediante una
+lectura de Auth Admin HTTP 200; conexión PostgreSQL de sólo lectura con TLS PASS.
+Sin valores o datos de usuarios en logs, cambios de cuentas/MFA, publicación de
+credenciales, deployment o apertura del gate. Actualización en
+STAGING_MVP_MIGRATION_ACTIVATION_REPORT.md.
+
+## 2026-12-04 — Tres migraciones del MVP activadas en staging
+
+Autorización explícita posterior para asistencia, horarios propios y reseñas,
+exclusivamente en kuqtskhtsvpluhalxiav. Aplicadas atómicamente, versiones originales,
+historial de 18 a 21; respaldo cifrado/restaurado antes y fingerprints de datos
+idénticos después. RLS/grants y gate cerrado verificados por lectura independiente.
+Dos intentos previos hicieron rollback por sql.array retirado en postgres v4; se
+corrigió sólo el auxiliar privado. Sin cambios de SQL histórico, cuentas/MFA,
+propietario, GAS, commits, push o despliegues. Informe y límites en
+STAGING_MVP_MIGRATION_ACTIVATION_REPORT.md.
+
+## 2026-12-03 — Reanudación operativa de staging
+
+El usuario pidió avanzar con la preparación alojada del MVP. Se verificaron los
+destinos, protección de Preview, alias y nombres de variables sin descifrar valores.
+Se solicitó reactivar exclusivamente Supabase staging kuqtskhtsvpluhalxiav; último
+estado RESTORING. Inventario privado de 21 fuentes SQL, históricas sin diff, y nuevo
+simulacro sintético de custodia PASS. Sin migraciones, publicaciones, despliegues,
+cuentas/MFA ni datos reales. Secuencia y bloqueos en STAGING_RESUMPTION_REPORT.md.
+
+Continuación: staging ACTIVE_HEALTHY y 18 migraciones verificadas por lectura nueva.
+Contraseña verificada sobre TLS estricto; Secret API key aún pendiente porque el
+archivo recibido contiene una publishable. Respaldo cifrado DPAPI y restauración
+real en contenedor nuevo aislado PASS, conservando usuarios/factores sintéticos.
+La revisión automática rechazó aplicar las tres migraciones por la restricción
+previa de staging; ejecución detenida antes de modificar el destino y autorización
+específica solicitada. No se elude el rechazo mediante otro conector o comando.
+
+## 2026-12-03 — Reseñas sólo para administración
+
+El usuario confirmó visibilidad privada y una reseña por turno después de su
+finalización, sin exigir asistencia. Tabla privada con RLS, capacidad de gestión
+vigente, desafío/cuotas y replay sin duplicados. Bandeja owner/admin con MFA;
+ningún listado público o acceso barber. Migración nueva sin editar fuentes
+anteriores, tocar instancias existentes o ampliar grants de tablas. Contratos y
+resultados finales en PRIVATE_REVIEWS_IMPLEMENTATION_REPORT.md.
+
+## 2026-12-03 — Horarios propios y parches compatibles
+
+Continuación pedida del MVP acotado: barber puede gestionar exclusivamente jornadas,
+excepciones y bloqueos de su perfil activo/vinculado. Se conserva el motor de horarios,
+guard de reservas, coordinación de raíz, replay, auditoría y MFA de owner/admin.
+Dos helpers privados en migración nueva, sin editar fuentes anteriores o aplicar a
+instancias existentes. UI distingue permisos personales/globales. Evidencia y
+validación final en OWN_SCHEDULES_IMPLEMENTATION_REPORT.md. Se instalaron parches Next/
+eslint-config-next 16.4.6 y cross-spawn 7.1.2 para los avisos previamente detectados,
+sin cambiar el stack ni realizar upgrades mayores. Sin publicación ni despliegue.
+
+## 2026-12-03 — MVP acotado y control de asistencia
+
+El usuario prioriza catálogo, horarios propios, reserva pública, asistencia y
+reseñas. Aclara que el control de ausencias/tardanzas no tiene castigos ni efectos
+sobre futuras reservas. Primer bloque: observaciones privadas independientes del
+estado/ocupación del turno, barbero limitado a sus turnos, correcciones auditadas,
+versiones compuestas, replay y listado keyset. Migración nueva; no se editan ni
+aplican las 18 anteriores. Contratos y evidencia en ATTENDANCE_IMPLEMENTATION_REPORT.md;
+continuidad y límites en MVP_FOCUSED_SCOPE.md. Sin publicación ni cambios remotos.
+
+La suite descartable pasó; después, un smoke adicional limpió la carpeta compartida
+test-results por el outputDir predeterminado de Playwright. Incidente y recuperación
+pendiente en LOCAL_TEST_ARTIFACT_INCIDENT.md. Se fija una salida exclusiva en
+playwright.config.ts y .private/ queda ignorado para separar credenciales. También
+se registran avisos actuales de Next y cross-spawn; no se actualizan dependencias.
+
+## 2026-11-03 — Preparación local de CA para PostgreSQL alojado
+
+Continuación solicitada para preparar el circuito público seguro. DATABASE_SSL_CA
+opcional admite una CA pública PEM y conserva verificación TLS estricta, límites
+del pool y comportamiento local/sin base. No cambia contratos de negocio, roles,
+grants, dependencias ni migraciones. Evidencia y pendientes en
+STAGING_TLS_PREPARATION_REPORT.md; guía manual STAGING_TURNSTILE_SETUP.md después de
+confirmar que todavía no existe cuenta/widget. Sin commit, push ni nuevo deployment.
+
 ## 2026-11-03 — Reconciliación de exposición de Data API
 
 Corrección explícita del runbook y errata en STAGING_PROVISIONING_REPORT.md: el

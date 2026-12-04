@@ -32,6 +32,30 @@ export default async function BusinessPage({
       <div className="business-grid">
         {manage && (
           <Link
+            href={`/app/${businessId}/resenas`}
+            className="product-card business-tile"
+          >
+            <ClipboardList aria-hidden />
+            <h2>Reseñas privadas</h2>
+            <p>
+              Estrellas y comentarios de clientes, sólo para administración.
+            </p>
+            <span className="tile-action">Ver reseñas →</span>
+          </Link>
+        )}
+        <Link
+          href={`/app/${businessId}/asistencia`}
+          className="product-card business-tile"
+        >
+          <ClipboardList aria-hidden />
+          <h2>Control de asistencia</h2>
+          <p>
+            Registrá llegadas y consultá ausencias o tardanzas, sin sanciones.
+          </p>
+          <span className="tile-action">Ver asistencia →</span>
+        </Link>
+        {manage && (
+          <Link
             href={`/app/${businessId}/agenda`}
             className="product-card business-tile"
           >

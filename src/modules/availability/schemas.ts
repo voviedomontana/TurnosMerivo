@@ -59,6 +59,7 @@ export const scheduleSchema = z.object({
   staff_version: z.number().int().positive(),
   staff_name: z.string(),
   can_manage: z.boolean(),
+  can_manage_global: z.boolean().optional(),
   timezone: z.string(),
   today: localDate,
   global_version: z.number().int().positive(),
