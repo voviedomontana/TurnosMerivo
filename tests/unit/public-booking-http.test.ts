@@ -42,17 +42,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("staging HTTP integration with simulated provider", () => {
-  function setup() {
-    const origin = "https://staging.example.test",
+  function setup(provider: "vercel" | "netlify") {
+    const origin =
+        provider === "netlify"
+          ? "https://codex-netlify-readiness--merivo-fixture.netlify.app"
+          : "https://staging.example.test",
       id = "79000000-0000-4000-8000-000000000001";
     for (const [name, value] of Object.entries({
       PUBLIC_BOOKING_ENVIRONMENT: "staging",
       PUBLIC_BOOKING_ORIGIN: origin,
-      VERCEL: "1",
+      VERCEL: provider === "vercel" ? "1" : "",
       VERCEL_ENV: "preview",
       VERCEL_PROJECT_ID: "prj_test",
       PUBLIC_BOOKING_VERCEL_PROJECT_ID: "prj_test",
-      PUBLIC_BOOKING_NETWORK_MODE: "vercel-direct",
+      PUBLIC_BOOKING_NETWORK_MODE: `${provider}-direct`,
+      SITE_ID: id,
+      PUBLIC_BOOKING_NETLIFY_SITE_ID: id,
+      MERIVO_NETLIFY_BUILD_SITE_ID: id,
+      MERIVO_NETLIFY_BUILD_CONTEXT: "branch-deploy",
+      MERIVO_NETLIFY_BUILD_BRANCH: "codex/netlify-readiness",
+      MERIVO_NETLIFY_BUILD_ORIGIN: origin,
       PUBLIC_BOOKING_NETWORK_KEY: randomBytes(32).toString("base64url"),
       PUBLIC_BOOKING_CHALLENGE_KEY: randomBytes(32).toString("base64url"),
       PUBLIC_BOOKING_TURNSTILE_SITE_KEY: "synthetic-turnstile-site",
@@ -113,80 +122,110 @@ describe("staging HTTP integration with simulated provider", () => {
       new Request(`${origin}/api`, {
         method: "POST",
         headers: {
-          host: "staging.example.test",
+          host: new URL(origin).host,
           origin,
           "x-merivo-public": "1",
           "idempotency-key": id,
           "x-merivo-challenge": challenge,
           "x-merivo-human": "synthetic-token",
           cookie: `merivo_attempt_${id}=${randomBytes(32).toString("base64url")}`,
-          ...(network ? { "x-vercel-forwarded-for": "192.0.2.1" } : {}),
+          ...(network
+            ? {
+                [provider === "netlify"
+                  ? "x-nf-client-connection-ip"
+                  : "x-vercel-forwarded-for"]: "192.0.2.1",
+              }
+            : {}),
         },
         body: JSON.stringify(body),
       });
-    return { events, proof, request };
+    return { events, proof, request, hostname: new URL(origin).hostname };
   }
-  it("verifies human authority before quota consumption or reservation transaction", async () => {
-    const f = setup();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn<typeof fetch>().mockImplementation(async () => {
-        f.events.push("provider");
-        return Response.json({
-          success: true,
-          hostname: "staging.example.test",
-          action: "create",
-          cdata: f.proof.nonce,
-          challenge_ts: new Date().toISOString(),
-        });
-      }),
-    );
+  it.each(["vercel", "netlify"] as const)(
+    "verifies human authority before quota consumption or reservation transaction on %s",
+    async (provider) => {
+      const f = setup(provider);
+      vi.stubGlobal(
+        "fetch",
+        vi.fn<typeof fetch>().mockImplementation(async () => {
+          f.events.push("provider");
+          return Response.json({
+            success: true,
+            hostname: f.hostname,
+            action: "create",
+            cdata: f.proof.nonce,
+            challenge_ts: new Date().toISOString(),
+          });
+        }),
+      );
+      const response = await handlePublicBooking(f.request(), {
+        slug: "merivo-test",
+        kind: "create",
+      });
+      expect(response.status).toBe(201);
+      expect(f.events).toEqual([
+        "quota:read",
+        "provider",
+        "quota:write",
+        "create",
+      ]);
+    },
+  );
+  it.each(["vercel", "netlify"] as const)(
+    "denies failed human checks without mutation or write nonce consumption on %s",
+    async (provider) => {
+      const f = setup(provider);
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn<typeof fetch>()
+          .mockResolvedValue(Response.json({ success: false })),
+      );
+      expect(
+        (
+          await handlePublicBooking(f.request(), {
+            slug: "merivo-test",
+            kind: "create",
+          })
+        ).status,
+      ).toBe(403);
+      expect(f.events).toEqual(["quota:read"]);
+    },
+  );
+  it.each(["vercel", "netlify"] as const)(
+    "does not fall back to caller forwarded headers when platform identity is missing on %s",
+    async (provider) => {
+      const f = setup(provider),
+        fetcher = vi.fn<typeof fetch>();
+      vi.stubGlobal("fetch", fetcher);
+      const request = f.request(false);
+      request.headers.set("x-forwarded-for", "192.0.2.1");
+      expect(
+        (
+          await handlePublicBooking(request, {
+            slug: "merivo-test",
+            kind: "create",
+          })
+        ).status,
+      ).toBe(503);
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(f.events).toEqual([]);
+    },
+  );
+  it("preserves the closed SQL gate on Netlify before network or human checks", async () => {
+    const f = setup("netlify");
+    mock.query.mockResolvedValue(false);
+    const provider = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", provider);
     const response = await handlePublicBooking(f.request(), {
       slug: "merivo-test",
       kind: "create",
     });
-    expect(response.status).toBe(201);
-    expect(f.events).toEqual([
-      "quota:read",
-      "provider",
-      "quota:write",
-      "create",
-    ]);
-  });
-  it("denies failed human checks without mutation or write nonce consumption", async () => {
-    const f = setup();
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(Response.json({ success: false })),
-    );
-    expect(
-      (
-        await handlePublicBooking(f.request(), {
-          slug: "merivo-test",
-          kind: "create",
-        })
-      ).status,
-    ).toBe(403);
-    expect(f.events).toEqual(["quota:read"]);
-  });
-  it("does not fall back to caller forwarded headers when platform identity is missing", async () => {
-    const f = setup(),
-      provider = vi.fn<typeof fetch>();
-    vi.stubGlobal("fetch", provider);
-    const request = f.request(false);
-    request.headers.set("x-forwarded-for", "192.0.2.1");
-    expect(
-      (
-        await handlePublicBooking(request, {
-          slug: "merivo-test",
-          kind: "create",
-        })
-      ).status,
-    ).toBe(503);
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe("PUBLIC_BOOKING_DISABLED");
+    expect(mock.query).toHaveBeenCalledTimes(1);
+    expect(mock.query.mock.calls[0][0]).toContain("public_staging_ready");
     expect(provider).not.toHaveBeenCalled();
-    expect(f.events).toEqual([]);
   });
 });
 describe("public booking transport gates", () => {

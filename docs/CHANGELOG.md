@@ -1,5 +1,47 @@
 # Registro de cambios de especificación
 
+## 2026-12-04 — Acceso Netlify limitado y candidato en rama separada
+
+Cuenta Free y app GitHub instaladas/verificadas con autorización, sólo TurnosMerivo.
+Formulario de sitio sin enviar, sin secretos o despliegues. Consulta del pipeline
+Vercel y ensayo offline justifican preparar codex/netlify-readiness para evitar
+actualizar su Preview; no se cambió Vercel ni se creó esa rama todavía. Pins y
+pruebas Netlify actualizados, 361 unitarios PASS. Inventario, checks y límites de
+publicación en NETLIFY_PUBLICATION_REVIEW.md; no hay autorización automática de
+commit/push, sitio, migraciones o apertura de reservas por esta preparación.
+
+Regresión nueva del candidato separado: lint, typecheck, build estándar y 361
+unitarios PASS; 672 pgTAP, 71 escenarios independientes y HTTP/E2E descartables
+PASS. Recursos del harness retirados. El informe registra aparte el build Linux
+y la revisión final del inventario; no se reutiliza el resultado de la rama anterior.
+
+Build Netlify Linux del destino final PASS (SSR/middleware); sello y 2457 paths
+de artefacto revisados, contenedor retirado. Auditoría runtime sin hallazgos;
+auditoría completa conserva siete moderados dev, sin fixes fuera de alcance.
+
+## 2026-12-04 — Adaptación local de staging Netlify gratuito
+
+Continuación autorizada del objetivo de costo cero: guard de build sólo para la
+rama de pruebas, sello público de sitio/contexto/origen y proveedor de red explícito;
+preflight Vercel compatible y adaptador dev exacto. Regresión nueva: 359 unitarios,
+672 pgTAP, 71 carreras y HTTP/E2E PASS; sin modificar 21 SQL, cuentas/MFA o servicios
+remotos. Informe NETLIFY_PREPARATION_REPORT.md y runbook NETLIFY_STAGING_RUNBOOK.md;
+se distingue el empaquetado local del ingreso alojado aún no validado. Sin deploy,
+commit, push, compra de planes o habilitación productiva.
+
+Build del adaptador Netlify completo PASS en Linux, incluidos SSR y middleware;
+limitación de rutas CJS en Windows documentada, sin quitar autenticación. Inventario
+del artefacto y sello público comprobados; el contenedor se retiró al terminar.
+
+## 2026-12-04 — Evaluación de infraestructura gratuita del MVP
+
+Pedido del propietario: mantener costo de infraestructura cero por ahora. Nueva
+evaluación en FREE_TIER_MVP_EVALUATION.md: candidato Netlify Free, Supabase Free y
+Turnstile, escenarios de créditos, compatibilidad real pendiente, SMTP del equipo,
+cupo de proyectos separados y recuperación fuera del equipo. No cambia arquitectura
+aprobada, código, migraciones, infraestructura, planes, cuentas/MFA o gates. No se
+despliega ni se afirma operación productiva gratuita ya validada.
+
 ## 2026-12-04 — Preparación revisada del release de staging
 
 Inventario completo, revisión de patrones/alta entropía/privacidad y comparación

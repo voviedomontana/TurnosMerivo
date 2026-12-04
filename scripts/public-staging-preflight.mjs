@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { parseAppServerDatabaseUrl } from "../src/lib/database/config.ts";
 
-const targetSchema = z
+const baseTarget = z
   .object({
     schemaVersion: z.literal(1),
     purpose: z.literal("staging"),
@@ -16,14 +16,28 @@ const targetSchema = z
     forbiddenSupabaseProjectRefs: z
       .array(z.string().regex(/^[a-z]{20}$/))
       .min(1),
-    vercelTeamSlug: z.string().regex(/^[a-z0-9-]+$/),
-    vercelProjectId: z
-      .string()
-      .regex(/^prj_[A-Za-z0-9]+$/)
-      .or(z.literal("")),
     origin: z.string(),
   })
   .strict();
+const targetSchema = z.union([
+  baseTarget
+    .extend({
+      hostingProvider: z.literal("vercel").optional(),
+      vercelTeamSlug: z.string().regex(/^[a-z0-9-]+$/),
+      vercelProjectId: z
+        .string()
+        .regex(/^prj_[A-Za-z0-9]+$/)
+        .or(z.literal("")),
+    })
+    .strict(),
+  baseTarget
+    .extend({
+      hostingProvider: z.literal("netlify"),
+      netlifySiteId: z.uuid().or(z.literal("")),
+      netlifyBranch: z.literal("codex/netlify-readiness"),
+    })
+    .strict(),
+]);
 const checks = [];
 const check = (id, passed) => checks.push({ id, passed: Boolean(passed) });
 try {
@@ -56,18 +70,44 @@ try {
     "origin_matches_target",
     target.origin && env.PUBLIC_BOOKING_ORIGIN === target.origin,
   );
-  check(
-    "vercel_project_pinned",
-    target.vercelProjectId &&
-      env.VERCEL_PROJECT_ID === target.vercelProjectId &&
-      env.PUBLIC_BOOKING_VERCEL_PROJECT_ID === target.vercelProjectId,
-  );
-  check(
-    "vercel_preview_declared",
-    env.VERCEL === "1" &&
-      env.VERCEL_ENV === "preview" &&
-      env.PUBLIC_BOOKING_NETWORK_MODE === "vercel-direct",
-  );
+  if (target.hostingProvider === "netlify") {
+    check(
+      "netlify_site_pinned",
+      target.netlifySiteId &&
+        env.SITE_ID === target.netlifySiteId &&
+        env.PUBLIC_BOOKING_NETLIFY_SITE_ID === target.netlifySiteId,
+    );
+    check(
+      "netlify_branch_build_declared",
+      env.NETLIFY === "true" &&
+        env.CONTEXT === "branch-deploy" &&
+        env.BRANCH === target.netlifyBranch &&
+        env.PULL_REQUEST === "false" &&
+        !env.REVIEW_ID &&
+        env.VERCEL !== "1" &&
+        env.PUBLIC_BOOKING_NETWORK_MODE === "netlify-direct",
+    );
+    check(
+      "netlify_branch_origin_declared",
+      env.DEPLOY_PRIME_URL === target.origin &&
+        /^https:\/\/codex-netlify-readiness--[a-z0-9-]+\.netlify\.app$/.test(
+          target.origin,
+        ),
+    );
+  } else {
+    check(
+      "vercel_project_pinned",
+      target.vercelProjectId &&
+        env.VERCEL_PROJECT_ID === target.vercelProjectId &&
+        env.PUBLIC_BOOKING_VERCEL_PROJECT_ID === target.vercelProjectId,
+    );
+    check(
+      "vercel_preview_declared",
+      env.VERCEL === "1" &&
+        env.VERCEL_ENV === "preview" &&
+        env.PUBLIC_BOOKING_NETWORK_MODE === "vercel-direct",
+    );
+  }
   check(
     "supabase_project_pinned",
     env.SUPABASE_PROJECT_REF === target.supabaseProjectRef,

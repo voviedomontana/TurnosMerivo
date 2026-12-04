@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseKeyring } from "./crypto";
-import type { HumanCheck } from "./antiabuse";
+import type { HumanCheck, NetworkProvider } from "./antiabuse";
 export function publicConfig(
   env: Record<string, string | undefined> = process.env,
 ) {
@@ -22,18 +22,41 @@ export function publicConfig(
     throw Error("PUBLIC_BOOKING_DISABLED");
   let human: HumanCheck | undefined;
   let networkKey: Buffer | undefined;
+  let networkProvider: NetworkProvider | undefined;
   if (mode === "staging") {
     if (
       origin.protocol !== "https:" ||
       origin.port ||
-      !origin.hostname.includes(".") ||
-      env.VERCEL !== "1" ||
-      env.VERCEL_ENV !== "preview" ||
-      !env.PUBLIC_BOOKING_VERCEL_PROJECT_ID ||
-      env.PUBLIC_BOOKING_VERCEL_PROJECT_ID !== env.VERCEL_PROJECT_ID ||
-      env.PUBLIC_BOOKING_NETWORK_MODE !== "vercel-direct"
+      !origin.hostname.includes(".")
     )
       throw Error("PUBLIC_BOOKING_DISABLED");
+    if (env.PUBLIC_BOOKING_NETWORK_MODE === "vercel-direct") {
+      if (
+        env.VERCEL !== "1" ||
+        env.VERCEL_ENV !== "preview" ||
+        !env.PUBLIC_BOOKING_VERCEL_PROJECT_ID ||
+        env.PUBLIC_BOOKING_VERCEL_PROJECT_ID !== env.VERCEL_PROJECT_ID
+      )
+        throw Error("PUBLIC_BOOKING_DISABLED");
+      networkProvider = "vercel";
+    } else if (env.PUBLIC_BOOKING_NETWORK_MODE === "netlify-direct") {
+      // Next embeds these public build identifiers as literals. Build-only
+      // Netlify CONTEXT/BRANCH are not assumed to exist in the function runtime.
+      if (
+        env.VERCEL === "1" ||
+        !z.uuid().safeParse(env.PUBLIC_BOOKING_NETLIFY_SITE_ID).success ||
+        env.PUBLIC_BOOKING_NETLIFY_SITE_ID !== env.SITE_ID ||
+        env.SITE_ID !== process.env.MERIVO_NETLIFY_BUILD_SITE_ID ||
+        process.env.MERIVO_NETLIFY_BUILD_CONTEXT !== "branch-deploy" ||
+        process.env.MERIVO_NETLIFY_BUILD_BRANCH !== "codex/netlify-readiness" ||
+        process.env.MERIVO_NETLIFY_BUILD_ORIGIN !== configuredOrigin ||
+        !/^codex-netlify-readiness--[a-z0-9-]+\.netlify\.app$/.test(
+          origin.hostname,
+        )
+      )
+        throw Error("PUBLIC_BOOKING_DISABLED");
+      networkProvider = "netlify";
+    } else throw Error("PUBLIC_BOOKING_DISABLED");
     const credentials = z
       .object({
         siteKey: z.string().regex(/^[A-Za-z0-9_-]{20,200}$/),
@@ -88,6 +111,7 @@ export function publicConfig(
     mode,
     human,
     networkKey,
+    networkProvider,
     origin: origin.origin,
     secure: origin.protocol === "https:",
     challenge: Buffer.from(challenge, "base64url"),

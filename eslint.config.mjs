@@ -27,6 +27,7 @@ export default defineConfig([
   },
   globalIgnores([
     ".next/**",
+    ".netlify/**",
     "out/**",
     "coverage/**",
     "playwright-report/**",

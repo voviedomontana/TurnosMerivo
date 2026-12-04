@@ -3,13 +3,20 @@ import { isIP } from "node:net";
 import { z } from "zod";
 
 export type HumanCheck = { secret: string; siteKey: string; hostname: string };
+export type NetworkProvider = "vercel" | "netlify";
 export function networkIdentity(
   headers: Headers,
   key: Buffer,
   business: string,
+  provider: NetworkProvider = "vercel",
 ) {
-  // Trust this header only behind the pinned Vercel direct ingress configured server-side.
-  const raw = headers.get("x-vercel-forwarded-for") ?? "";
+  // The provider comes from pinned server configuration, never a request header.
+  // Each header is trusted only behind its provider's direct ingress.
+  const header =
+    provider === "netlify"
+      ? "x-nf-client-connection-ip"
+      : "x-vercel-forwarded-for";
+  const raw = headers.get(header) ?? "";
   if (!isIP(raw) || raw.includes("%")) throw Error("NETWORK_UNAVAILABLE");
   // WHATWG URL normalizes equivalent IPv6 representations; mapped IPv4 shares its bucket.
   let ip =
@@ -21,7 +28,7 @@ export function networkIdentity(
       ip = [24, 16, 8, 0].map((n) => (value >>> n) & 255).join(".");
     }
   }
-  return `vercel:${createHmac("sha256", key)
+  return `${provider}:${createHmac("sha256", key)
     .update(JSON.stringify(["merivo-network-v1", business, ip]))
     .digest("hex")}`;
 }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "purpose": "staging",
+  "dataPolicy": "synthetic-only",
+  "isolationConfirmed": false,
+  "supabaseProjectRef": "kuqtskhtsvpluhalxiav",
+  "forbiddenSupabaseProjectRefs": ["aadrzawmzrstpyuluxqk"],
+  "hostingProvider": "netlify",
+  "netlifySiteId": "",
+  "netlifyBranch": "codex/netlify-readiness",
+  "origin": ""
+}

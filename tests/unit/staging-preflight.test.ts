@@ -64,6 +64,45 @@ afterEach(() => {
   }
 });
 describe("offline staging preflight", () => {
+  it("supports a pinned Netlify branch without changing the legacy Vercel manifest", () => {
+    const site = "79000000-0000-4000-8000-000000000001";
+    const base = Object.fromEntries(
+      Object.entries(target).filter(
+        ([name]) => !["vercelTeamSlug", "vercelProjectId"].includes(name),
+      ),
+    );
+    const netlify = {
+      ...base,
+      hostingProvider: "netlify",
+      netlifySiteId: site,
+      netlifyBranch: "codex/netlify-readiness",
+      origin: "https://codex-netlify-readiness--merivo-fixture.netlify.app",
+    };
+    const changes = {
+      NETLIFY: "true",
+      CONTEXT: "branch-deploy",
+      BRANCH: netlify.netlifyBranch,
+      SITE_ID: site,
+      PUBLIC_BOOKING_NETLIFY_SITE_ID: site,
+      PUBLIC_BOOKING_NETWORK_MODE: "netlify-direct",
+      VERCEL: "",
+      PULL_REQUEST: "false",
+      REVIEW_ID: "",
+      PUBLIC_BOOKING_ORIGIN: netlify.origin,
+      DEPLOY_PRIME_URL: netlify.origin,
+    };
+    expect(run(changes, netlify).status).toBe(0);
+    for (const invalid of [
+      { CONTEXT: "production" },
+      { BRANCH: "main" },
+      { SITE_ID: "" },
+      { PULL_REQUEST: "true" },
+      { VERCEL: "1" },
+      { DEPLOY_PRIME_URL: "https://merivo-fixture.netlify.app" },
+    ])
+      expect(run({ ...changes, ...invalid }, netlify).status).toBe(2);
+    expect(run(changes, { ...netlify, netlifySiteId: "" }).status).toBe(2);
+  });
   it("accepts private aliases and rejects either recovery key in the application", () => {
     const changes: Record<string, string> = {};
     for (const suffix of [

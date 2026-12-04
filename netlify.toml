@@ -1,0 +1,14 @@
+# Staging preparation only. No production deploy or secrets are authorized here.
+[build]
+  command = "node scripts/netlify-build-guard.mjs && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# Runtime secrets must be configured outside Git for a trusted test context.
+# This file deliberately does not set PUBLIC_BOOKING_ENVIRONMENT or open any gate.

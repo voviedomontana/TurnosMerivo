@@ -68,7 +68,12 @@ export async function handlePublicBooking(
     const business = z.object({ id: uuid }).parse(publicBusiness);
     validatingResponse = false;
     const identity = config.networkKey
-      ? networkIdentity(request.headers, config.networkKey, business.id)
+      ? networkIdentity(
+          request.headers,
+          config.networkKey,
+          business.id,
+          config.networkProvider,
+        )
       : `loopback:${business.id}`;
     const jar = cookies(request),
       attemptCookie = (id: string) => `merivo_attempt_${id}`,

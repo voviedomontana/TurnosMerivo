@@ -1,5 +1,6 @@
 node_modules
 .next
+.netlify
 package-lock.json
 next-env.d.ts
 coverage
