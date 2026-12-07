@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ifMatchHeaders } from "@/lib/http/if-match";
 import { solveHuman } from "./human-client";
 export class PublicClientError extends Error {
   constructor(
@@ -68,6 +69,6 @@ export async function publicCommand(
     "Idempotency-Key": key,
     "X-Merivo-Challenge": proof.challenge,
     ...(human ? { "X-Merivo-Human": human } : {}),
-    ...(version === undefined ? {} : { "If-Match": `"${version}"` }),
+    ...(version === undefined ? {} : ifMatchHeaders(`"${version}"`)),
   });
 }

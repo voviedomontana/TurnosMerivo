@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "purpose": "staging",
+  "dataPolicy": "synthetic-only",
+  "isolationConfirmed": false,
+  "supabaseProjectRef": "kuqtskhtsvpluhalxiav",
+  "forbiddenSupabaseProjectRefs": ["aadrzawmzrstpyuluxqk"],
+  "hostingProvider": "netlify",
+  "netlifySiteId": "6900a7eb-b40b-420d-a283-d3ad1827b6cb",
+  "netlifyBranch": "codex/netlify-readiness",
+  "origin": "https://codex-netlify-readiness--merivo-turnos-staging-free.netlify.app"
+}

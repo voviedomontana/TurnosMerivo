@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { getRequestId } from "@/lib/http/request-id";
 import { readJsonBody } from "@/lib/http/body";
 import { isBusinessSlug } from "@/modules/businesses/schemas";
@@ -369,7 +370,7 @@ export async function handlePublicBooking(
         ),
       );
       validatingResponse = false;
-      const match = request.headers.get("if-match"),
+      const match = readIfMatch(request.headers),
         expected =
           match === null
             ? null

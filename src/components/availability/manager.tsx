@@ -1,4 +1,5 @@
 "use client";
+import { ifMatchHeaders } from "@/lib/http/if-match";
 import { useState, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import { z } from "zod";
@@ -166,7 +167,10 @@ export function ScheduleManager({
           : `${global ? "" : `/staff/${selected}`}/${kind === "exception" ? "schedule-exceptions" : "time-blocks"}`;
     await call(path, {
       method: kind === "plan" ? "PUT" : "POST",
-      headers: { "If-Match": `"${version}"`, "Idempotency-Key": current.key },
+      headers: {
+        ...ifMatchHeaders(`"${version}"`),
+        "Idempotency-Key": current.key,
+      },
       body: JSON.stringify({ id: current.id, action, data: payload }),
     });
     intent.current = null;

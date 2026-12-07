@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { readJsonBody } from "@/lib/http/body";
 import { isSameOrigin } from "@/lib/http/origin";
 import { getRequestId } from "@/lib/http/request-id";
@@ -92,7 +93,7 @@ export async function handleAuthRequest(
         client,
       );
     } else if (operation === "update") {
-      const match = request.headers.get("if-match");
+      const match = readIfMatch(request.headers);
       const version =
         match === null
           ? null

@@ -1,4 +1,5 @@
 "use client";
+import { ifMatchHeaders } from "@/lib/http/if-match";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -120,7 +121,7 @@ export function CustomerDirectory({
         method: selected ? "PUT" : "POST",
         headers: {
           "Idempotency-Key": current.key,
-          ...(selected ? { "If-Match": `"${selected.version}"` } : {}),
+          ...(selected ? ifMatchHeaders(`"${selected.version}"`) : {}),
         },
         body: JSON.stringify(
           selected ? input.data : { id: current.id, data: input.data },
@@ -154,7 +155,7 @@ export function CustomerDirectory({
         method: "POST",
         headers: {
           "Idempotency-Key": intent.current.key,
-          "If-Match": `"${selected.version}"`,
+          ...ifMatchHeaders(`"${selected.version}"`),
         },
         body: "{}",
       });

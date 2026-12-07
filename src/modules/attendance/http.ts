@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { AccessError, rpc, sessionClient } from "@/modules/auth/service";
 import { getRequestId } from "@/lib/http/request-id";
 import { isSameOrigin } from "@/lib/http/origin";
@@ -69,7 +70,7 @@ export async function handleAttendanceRequest(
         },
       });
     const key = z.uuid().parse(request.headers.get("idempotency-key"));
-    const match = request.headers.get("if-match");
+    const match = readIfMatch(request.headers);
     const expected = match === null ? null : attendanceMatch.parse(match);
     const input = attendanceInput.parse(await readJsonBody(request));
     const result = attendanceMetadata.parse(

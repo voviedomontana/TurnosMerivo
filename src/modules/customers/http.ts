@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { rpc, sessionClient, AccessError } from "@/modules/auth/service";
 import { getRequestId } from "@/lib/http/request-id";
 import { isSameOrigin } from "@/lib/http/origin";
@@ -98,7 +99,7 @@ export async function handleCustomerRequest(
       action = "create";
     } else {
       id = z.uuidv4().parse(params.resourceId);
-      const match = request.headers.get("if-match");
+      const match = readIfMatch(request.headers);
       if (match !== null) {
         const value = z
           .string()

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { getRequestId } from "@/lib/http/request-id";
 import { isSameOrigin } from "@/lib/http/origin";
 import { readJsonBody } from "@/lib/http/body";
@@ -107,7 +108,7 @@ export async function handleScheduleRequest(
       .strict()
       .parse(await readJsonBody(request));
     const key = z.uuid().parse(request.headers.get("idempotency-key")),
-      match = request.headers.get("if-match");
+      match = readIfMatch(request.headers);
     const expected =
       match === null
         ? null

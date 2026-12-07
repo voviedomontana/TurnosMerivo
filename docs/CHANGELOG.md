@@ -1,5 +1,59 @@
 # Registro de cambios de especificación
 
+## 2026-12-07 — Prueba alojada y corrección local de precondiciones Netlify
+
+Ventana sintética ejecutada y cerrada: 32 controles alojados y creación Turnstile
+PASS; reprogramación y cancelación HTTP devuelven 428, por lo que la autogestión
+queda bloqueada. Fixture normalizado tras detectar un default comercial abierto;
+gate global cerrado antes de esa normalización. Turno ficticio cancelado mediante
+RPC con actor/versión reales, capacidad revocada, privacidad restaurada y cierre
+independiente verificado. Conserva cliente/eventos/auditoría.
+
+Corrección local candidata: duplicación exacta de If-Match en header explícito,
+fallback sólo en candidato Netlify sellado y rechazo de valores contradictorios,
+sin cambiar autorización, validadores de recursos o SQL. 384 unitarios, lint,
+typecheck, build, 672 pgTAP, 71 carreras y HTTP/E2E descartables PASS. Empaquetado
+Netlify Linux SSR/Edge PASS; lote de 20 archivos revisado sin secretos detectados.
+Alcance,
+evidencia, límites y revisión de publicación en NETLIFY_ACCOUNT_SETUP_REPORT.md.
+Sin commit/push/deploy nuevo ni habilitación real; necesita prueba alojada posterior.
+
+## 2026-12-06 — Cierre técnico preparatorio para uso real
+
+Continuación pedida hasta clientes: Turnstile admite el hostname de Netlify y
+conserva Vercel/Managed. Creación específicamente autorizada de dos actores y un
+negocio ficticios nuevos en staging; MFA sólo del owner nuevo, credenciales cifradas
+y diez controles reales Auth/Data API PASS; usuarios/factores previos intactos.
+Regresión nueva descartable: 361 unitarios, 672 pgTAP, 71 escenarios concurrentes,
+HTTP/E2E, lint, tipos y build PASS tras resolver Docker detenido/permisos de sandbox.
+Prueba HTTP alojada bloqueada por transporte privado oficial; ventana sintética
+temporal preparada y pendiente de aprobación de visibilidad, sin gate abierto.
+Correo gratuito, aviso real, respaldo fuera de la PC y destino productivo separados
+siguen pendientes. Evidencia y límites en NETLIFY_ACCOUNT_SETUP_REPORT.md.
+
+## 2026-12-06 — Primer preview privado Netlify desplegado
+
+Autorización de CLI completada por el propietario y aprobación explícita de la
+carga de cinco secretos sólo para merivo-turnos-staging-free/codex/netlify-readiness.
+Credencial CLI en almacén seguro Windows; custodia cifrada del candidato restaurada
+y verificada, con claves anteriores retenidas. Branch deploy 6b15ac0f50f3815834496bbc
+READY sobre 45562ce, guard alojado PASS y producción sin publicar. Cinco rutas sin
+cookies rechazadas 401; landing/login y redirección administrativa comprobadas en
+navegador autorizado. TLS app_server, gate cerrado y tres SELECT denegados PASS.
+Evidencia y límites en NETLIFY_ACCOUNT_SETUP_REPORT.md. No abre reservas, certifica
+E2E completo, modifica código/SQL, aplica migraciones o publica nuevos commits.
+
+## 2026-12-04 — Creación del sitio privado de pruebas Netlify Free
+
+Pedido posterior «armalo»: creado merivo-turnos-staging-free, sin credenciales,
+compras o publicación de aplicación. Main se conserva como rama de producción;
+previews limitados a codex/netlify-readiness, PR previews desactivados y política
+externa con revisión manual. Cuatro variables públicas de staging, producción
+disabled. El build inicial de main falló cerrado por ausencia del guard, sin ejecutar
+la aplicación. Actualización de NETLIFY_ACCOUNT_SETUP_REPORT.md y manifest nuevo
+NETLIFY_STAGING_TARGET.json, con aislamiento aún sin certificar. Secretos, primer
+branch deploy y validaciones alojadas pendientes; sin cambios SQL, cuentas o MFA.
+
 ## 2026-12-04 — Acceso Netlify limitado y candidato en rama separada
 
 Cuenta Free y app GitHub instaladas/verificadas con autorización, sólo TurnosMerivo.

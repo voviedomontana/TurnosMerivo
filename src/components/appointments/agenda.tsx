@@ -1,4 +1,5 @@
 "use client";
+import { ifMatchHeaders } from "@/lib/http/if-match";
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -198,7 +199,7 @@ export function AgendaManager({
       body,
     });
     await call(`/appointments/${detail.id}/${action}`, body, {
-      "If-Match": `"${detail.version}"`,
+      ...ifMatchHeaders(`"${detail.version}"`),
       "Idempotency-Key": ids.key,
     });
     attempt.current = null;

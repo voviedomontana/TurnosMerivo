@@ -1,4 +1,5 @@
 "use client";
+import { ifMatchHeaders } from "@/lib/http/if-match";
 import { useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function AttendanceManager({
       attempt.current = { fingerprint, key: crypto.randomUUID() };
     await call(`/appointments/${item.id}/attendance`, body, {
       "Idempotency-Key": attempt.current.key,
-      "If-Match": `"${item.appointment_version}:${item.version}"`,
+      ...ifMatchHeaders(`"${item.appointment_version}:${item.version}"`),
     });
     attempt.current = null;
     setEditing(null);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { getRequestId } from "@/lib/http/request-id";
 import { isSameOrigin } from "@/lib/http/origin";
 import { readJsonBody } from "@/lib/http/body";
@@ -55,7 +56,7 @@ export async function handleCatalogRequest(
       );
     } else {
       id = z.uuid().parse(params.resourceId);
-      const match = request.headers.get("if-match");
+      const match = readIfMatch(request.headers);
       expected =
         match === null
           ? null

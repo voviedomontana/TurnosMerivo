@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readIfMatch } from "@/lib/http/if-match";
 import { rpc, sessionClient, AccessError } from "@/modules/auth/service";
 import { getRequestId } from "@/lib/http/request-id";
 import { isSameOrigin } from "@/lib/http/origin";
@@ -130,7 +131,7 @@ export async function handleAppointmentRequest(
     } else {
       appointmentId = id;
       action = z.enum(["reschedule", "cancel"]).parse(params.action);
-      const match = request.headers.get("if-match");
+      const match = readIfMatch(request.headers);
       if (match !== null)
         expected = z
           .number()
