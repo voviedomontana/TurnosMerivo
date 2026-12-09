@@ -30,8 +30,11 @@ export default async function PublicCatalogPage({
   }
   if (!unavailable && !catalog) notFound();
   let publicEnabled = false;
+  let privacyNotice: { version: string; text: string } | undefined;
   try {
-    const gate = runtimeGate(publicConfig());
+    const config = publicConfig();
+    const gate = runtimeGate(config);
+    privacyNotice = config.privacyNotice;
     publicEnabled =
       (await publicQuery(gate.statement, gate.values, crypto.randomUUID())) ===
       true;
@@ -86,7 +89,9 @@ export default async function PublicCatalogPage({
                 <p>Por ahora, coordiná tu turno directamente con el negocio.</p>
               </aside>
             )}
-            {publicEnabled && <PublicReserve catalog={catalog} />}
+            {publicEnabled && (
+              <PublicReserve catalog={catalog} notice={privacyNotice} />
+            )}
             <section
               aria-label="Profesionales y servicios disponibles"
               className="business-grid"

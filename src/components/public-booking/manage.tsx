@@ -9,7 +9,15 @@ import {
   type PublicManagement,
   type PublicAvailability,
 } from "@/modules/public-booking/schemas";
-export function PublicManage({ slug, id }: { slug: string; id: string }) {
+export function PublicManage({
+  slug,
+  id,
+  testMode = true,
+}: {
+  slug: string;
+  id: string;
+  testMode?: boolean;
+}) {
   const base = `/api/v1/public/${slug}`,
     path = `/manage/${id}`;
   const [detail, setDetail] = useState<PublicManagement | null>(null),
@@ -128,7 +136,7 @@ export function PublicManage({ slug, id }: { slug: string; id: string }) {
       <h1>
         Gestioná tu reserva<span>.</span>
       </h1>
-      <p>Entorno descartable de prueba. No se envían mensajes.</p>
+      {testMode && <p>Entorno descartable de prueba. No se envían mensajes.</p>}
       <p className="form-feedback" role="status">
         {message}
       </p>

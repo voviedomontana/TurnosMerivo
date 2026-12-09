@@ -13,9 +13,9 @@ insert into auth.users(id,email,email_confirmed_at) values
 insert into public.businesses(id,slug,name,tax_id,legal_name,billing_customer_ref) values
  ('13000000-0000-4000-8000-000000000001','fix-alpha','Alpha','PRIVATE-TAX-A','PRIVATE-LEGAL-A','PRIVATE-BILLING-A'),
  ('13000000-0000-4000-8000-000000000002','fix-bravo','Bravo','PRIVATE-TAX-B','PRIVATE-LEGAL-B','PRIVATE-BILLING-B');
-insert into public.business_settings(business_id,privacy_policy_version) values
- ('13000000-0000-4000-8000-000000000001','PRIVATE-POLICY-A'),
- ('13000000-0000-4000-8000-000000000002','PRIVATE-POLICY-B');
+insert into public.business_settings(business_id,privacy_policy_version,public_booking_enabled) values
+ ('13000000-0000-4000-8000-000000000001','PRIVATE-POLICY-A',true),
+ ('13000000-0000-4000-8000-000000000002','PRIVATE-POLICY-B',true);
 insert into public.business_members(id,business_id,user_id,role) values
  ('23000000-0000-4000-8000-000000000001','13000000-0000-4000-8000-000000000001','03000000-0000-4000-8000-000000000001','owner'),
  ('23000000-0000-4000-8000-000000000002','13000000-0000-4000-8000-000000000002','03000000-0000-4000-8000-000000000002','owner'),

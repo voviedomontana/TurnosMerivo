@@ -22,7 +22,12 @@ export default async function ManagePage({
         <BrandLogo href={`/b/${slug}`} />
       </header>
       <main className="product-main">
-        <PublicManage key={`${slug}:${id}`} slug={slug} id={id} />
+        <PublicManage
+          key={`${slug}:${id}`}
+          slug={slug}
+          id={id}
+          testMode={process.env.PUBLIC_BOOKING_ENVIRONMENT !== "production"}
+        />
       </main>
     </div>
   );

@@ -32,12 +32,15 @@ export async function publicQuery(
   statement: string,
   values: (string | number | null)[],
   trace: string,
+  productionBinding?: { origin: string; siteId: string; projectRef: string },
 ): Promise<unknown> {
   const sql = getAppServerDatabase();
   if (!sql) throw new PublicBookingError("UNAVAILABLE", 503);
   try {
     return await sql.begin(async (tx) => {
       await tx`select set_config('request.headers',${JSON.stringify({ "x-request-id": trace })},true)`;
+      // Transaction-local deployment binding is separate from actor authorization.
+      await tx`select set_config('app.public_origin',${productionBinding?.origin ?? ""},true), set_config('app.public_site_id',${productionBinding?.siteId ?? ""},true), set_config('app.public_project_ref',${productionBinding?.projectRef ?? ""},true)`;
       // postgres.js must receive a JSON parameter, not a pre-serialized text value
       // that its jsonb serializer would encode a second time.
       const parameters = values.map((value, index) =>

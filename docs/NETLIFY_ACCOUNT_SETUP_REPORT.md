@@ -450,3 +450,22 @@ conservan localmente en el registro privado de revisión.
 Una nueva publicación requiere autorización específica:
 el permiso anterior cubrió exclusivamente los 29 archivos del commit 45562ce.
 No se crearon commits, push, PR, merge, despliegue nuevo o migraciones por esta corrección.
+
+## Actualización 2026-12-08 — publicación autorizada y cierre de prueba
+
+La autorización posterior permitió publicar únicamente los 20 archivos revisados:
+commit 8bdb9ce, rama codex/netlify-readiness, deploy 6b1629ee4ce2698b4e81632f ready.
+Main y staging-readiness conservan sus commits. Nueva ventana sintética del 7/12:
+32 controles HTTP PASS; creación Turnstile y reprogramación públicas PASS. La
+cancelación quedó ante CAPTCHA interactivo y no se completó. Se verificó esa
+ausencia en eventos; limpieza posterior mediante owner ficticio real, sin atribuir
+ese resultado al circuito público. Ventana vencida cerrada explícitamente al
+retomar, privacidad restaurada, cero turnos/ocupaciones/tokens activos y HTTP 401.
+
+El gate de escritura vencía automáticamente; la visibilidad Netlify no se cerró
+sola mientras se esperaba la intervención humana. Preparar cierre independiente
+antes de otra ventana. Evidencia, límites y siguiente lote en
+PRODUCTION_READINESS_REPORT.md. El propietario proporcionó responsable/contacto
+y eligió Drive para respaldo cifrado; borrador en PUBLIC_PRIVACY_NOTICE_DRAFT.md,
+sin publicación web, subida de backups o habilitación real. Estos documentos
+posteriores quedan locales y no generan otro push o deploy.

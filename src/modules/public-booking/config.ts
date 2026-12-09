@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { parseKeyring } from "./crypto";
 import type { HumanCheck, NetworkProvider } from "./antiabuse";
+import { matchesNetlifyDeployment } from "@/lib/http/netlify-deployment";
 export function publicConfig(
   env: Record<string, string | undefined> = process.env,
 ) {
   const mode = env.PUBLIC_BOOKING_ENVIRONMENT;
-  if (mode !== "discardable" && mode !== "staging")
+  if (mode !== "discardable" && mode !== "staging" && mode !== "production")
     throw Error("PUBLIC_BOOKING_DISABLED");
   const configuredOrigin =
     mode === "discardable"
@@ -23,14 +24,17 @@ export function publicConfig(
   let human: HumanCheck | undefined;
   let networkKey: Buffer | undefined;
   let networkProvider: NetworkProvider | undefined;
-  if (mode === "staging") {
+  if (mode === "staging" || mode === "production") {
     if (
       origin.protocol !== "https:" ||
       origin.port ||
       !origin.hostname.includes(".")
     )
       throw Error("PUBLIC_BOOKING_DISABLED");
-    if (env.PUBLIC_BOOKING_NETWORK_MODE === "vercel-direct") {
+    if (
+      env.PUBLIC_BOOKING_NETWORK_MODE === "vercel-direct" &&
+      mode === "staging"
+    ) {
       if (
         env.VERCEL !== "1" ||
         env.VERCEL_ENV !== "preview" ||
@@ -42,18 +46,7 @@ export function publicConfig(
     } else if (env.PUBLIC_BOOKING_NETWORK_MODE === "netlify-direct") {
       // Next embeds these public build identifiers as literals. Build-only
       // Netlify CONTEXT/BRANCH are not assumed to exist in the function runtime.
-      if (
-        env.VERCEL === "1" ||
-        !z.uuid().safeParse(env.PUBLIC_BOOKING_NETLIFY_SITE_ID).success ||
-        env.PUBLIC_BOOKING_NETLIFY_SITE_ID !== env.SITE_ID ||
-        env.SITE_ID !== process.env.MERIVO_NETLIFY_BUILD_SITE_ID ||
-        process.env.MERIVO_NETLIFY_BUILD_CONTEXT !== "branch-deploy" ||
-        process.env.MERIVO_NETLIFY_BUILD_BRANCH !== "codex/netlify-readiness" ||
-        process.env.MERIVO_NETLIFY_BUILD_ORIGIN !== configuredOrigin ||
-        !/^codex-netlify-readiness--[a-z0-9-]+\.netlify\.app$/.test(
-          origin.hostname,
-        )
-      )
+      if (!matchesNetlifyDeployment(env))
         throw Error("PUBLIC_BOOKING_DISABLED");
       networkProvider = "netlify";
     } else throw Error("PUBLIC_BOOKING_DISABLED");
@@ -66,8 +59,13 @@ export function publicConfig(
       .safeParse({
         siteKey: env.PUBLIC_BOOKING_TURNSTILE_SITE_KEY,
         secret:
-          env.BOOKING_TURNSTILE_SECRET || env.PUBLIC_BOOKING_TURNSTILE_SECRET,
-        encoded: env.BOOKING_NETWORK_KEY || env.PUBLIC_BOOKING_NETWORK_KEY,
+          env.BOOKING_TURNSTILE_SECRET ||
+          (mode === "staging"
+            ? env.PUBLIC_BOOKING_TURNSTILE_SECRET
+            : undefined),
+        encoded:
+          env.BOOKING_NETWORK_KEY ||
+          (mode === "staging" ? env.PUBLIC_BOOKING_NETWORK_KEY : undefined),
       });
     if (!credentials.success) throw Error("PUBLIC_BOOKING_DISABLED");
     const { siteKey, secret, encoded } = credentials.data;
@@ -84,13 +82,28 @@ export function publicConfig(
     .safeParse(
       mode === "discardable"
         ? env.PUBLIC_BOOKING_TEST_CHALLENGE_KEY
-        : env.BOOKING_CHALLENGE_KEY || env.PUBLIC_BOOKING_CHALLENGE_KEY,
+        : env.BOOKING_CHALLENGE_KEY ||
+            (mode === "staging" ? env.PUBLIC_BOOKING_CHALLENGE_KEY : undefined),
     );
   if (!parsed.success) throw Error("PUBLIC_BOOKING_DISABLED");
   const challenge = parsed.data;
   const keyring = parseKeyring(
-    env.BOOKING_ENCRYPTION_KEYS || env.PUBLIC_BOOKING_ENCRYPTION_KEYS || "",
+    env.BOOKING_ENCRYPTION_KEYS ||
+      (mode !== "production" ? env.PUBLIC_BOOKING_ENCRYPTION_KEYS : "") ||
+      "",
   );
+  const privacyNotice =
+    mode === "production"
+      ? z
+          .object({
+            version: z.string().regex(/^[A-Za-z0-9._-]{1,100}$/),
+            text: z.string().trim().min(50).max(20000),
+          })
+          .parse({
+            version: env.PUBLIC_BOOKING_PRIVACY_NOTICE_VERSION,
+            text: env.PUBLIC_BOOKING_PRIVACY_NOTICE_TEXT,
+          })
+      : undefined;
   if (
     networkKey &&
     (networkKey.equals(Buffer.from(challenge, "base64url")) ||
@@ -116,10 +129,32 @@ export function publicConfig(
     secure: origin.protocol === "https:",
     challenge: Buffer.from(challenge, "base64url"),
     keyring,
+    privacyNotice,
+    productionBinding:
+      mode === "production"
+        ? {
+            origin: origin.origin,
+            siteId: z.uuid().parse(env.PUBLIC_BOOKING_NETLIFY_SITE_ID),
+            projectRef: z
+              .string()
+              .regex(/^[a-z]{20}$/)
+              .parse(env.SUPABASE_PROJECT_REF),
+          }
+        : undefined,
   };
 }
 
 export function runtimeGate(config: ReturnType<typeof publicConfig>) {
+  if (config.productionBinding)
+    return {
+      statement:
+        "select app_internal.public_production_ready($1,$2::uuid,$3) as value",
+      values: [
+        config.productionBinding.origin,
+        config.productionBinding.siteId,
+        config.productionBinding.projectRef,
+      ],
+    };
   return config.mode === "staging"
     ? {
         statement: "select app_internal.public_staging_ready($1) as value",

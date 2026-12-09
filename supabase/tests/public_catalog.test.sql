@@ -6,7 +6,7 @@ select no_plan();
 insert into public.businesses(id,slug,name,tax_id) values
 ('1c000000-0000-4000-8000-000000000001','public-alpha','Public Alpha','PRIVATE-TAX'),
 ('1c000000-0000-4000-8000-000000000002','public-beta','Private Beta','PRIVATE-OTHER');
-insert into public.business_settings(business_id) values('1c000000-0000-4000-8000-000000000001'),('1c000000-0000-4000-8000-000000000002');
+insert into public.business_settings(business_id,public_booking_enabled) values('1c000000-0000-4000-8000-000000000001',true),('1c000000-0000-4000-8000-000000000002',true);
 insert into public.staff_members(id,business_id,display_name,accepts_online,active) values
 ('3c000000-0000-4000-8000-000000000001','1c000000-0000-4000-8000-000000000001','Public professional',true,true),
 ('3c000000-0000-4000-8000-000000000002','1c000000-0000-4000-8000-000000000001','OFFLINE',false,true),

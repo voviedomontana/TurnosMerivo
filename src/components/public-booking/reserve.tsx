@@ -12,7 +12,13 @@ import {
   availabilitySchema,
   type PublicAvailability,
 } from "@/modules/public-booking/schemas";
-export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
+export function PublicReserve({
+  catalog,
+  notice,
+}: {
+  catalog: PublicCatalog;
+  notice?: { version: string; text: string };
+}) {
   const slug = catalog.business.slug,
     base = `/api/v1/public/${slug}`;
   const [attempt, setAttempt] = useState<{
@@ -134,11 +140,14 @@ export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
   }
   return (
     <section className="product-card" id="reservar">
-      <p className="product-eyebrow">RESERVA DE PRUEBA</p>
+      <p className="product-eyebrow">
+        {notice ? "RESERVÁ TU TURNO" : "RESERVA DE PRUEBA"}
+      </p>
       <h2>Elegí tu próximo turno</h2>
       <p>
-        Entorno descartable. Usá únicamente datos ficticios. No se enviarán
-        mensajes.
+        {notice
+          ? "Elegí tu profesional, servicio y horario. Guardá el enlace para gestionar tu turno."
+          : "Entorno descartable. Usá únicamente datos ficticios. No se enviarán mensajes."}
       </p>
       <p className="form-feedback" role="status">
         {message}
@@ -146,8 +155,8 @@ export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
       {result ? (
         <>
           <p>
-            Si perdés el enlace, el navegador y la cookie, esta prueba no
-            permite recuperar el acceso automáticamente.
+            Si perdés el enlace, el navegador y la cookie, no se garantiza
+            recuperar el acceso automáticamente.
           </p>
           <a className="text-link" href={result.manage_url}>
             Abrir y guardar mi enlace de gestión
@@ -155,25 +164,34 @@ export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
         </>
       ) : !attempt ? (
         <Button disabled={busy} onClick={() => void run(begin)}>
-          Comenzar reserva de prueba
+          {notice ? "Comenzar reserva" : "Comenzar reserva de prueba"}
         </Button>
       ) : (
         <>
-          {!attempt.privacy_policy_version && (
+          {(!attempt.privacy_policy_version ||
+            (!locked &&
+              notice &&
+              notice.version !== attempt.privacy_policy_version)) && (
             <p>
-              El aviso de privacidad de prueba no está configurado. No se puede
+              El aviso de privacidad no está disponible o cambió. No se puede
               confirmar.
             </p>
           )}
           <details>
-            <summary>Aviso de privacidad de prueba</summary>
-            <p>
-              Usá datos ficticios: se guardan sólo mientras exista este entorno
-              descartable para probar la reserva y su gestión. No se envían
-              mensajes ni se autoriza marketing. Un contacto declarado no
-              acredita identidad o propiedad. Este aviso de prueba no habilita
-              captar datos reales.
-            </p>
+            <summary>
+              {notice ? "Aviso de privacidad" : "Aviso de privacidad de prueba"}
+            </summary>
+            {notice ? (
+              <p>{notice.text}</p>
+            ) : (
+              <p>
+                Usá datos ficticios: se guardan sólo mientras exista este
+                entorno descartable para probar la reserva y su gestión. No se
+                envían mensajes ni se autoriza marketing. Un contacto declarado
+                no acredita identidad o propiedad. Este aviso de prueba no
+                habilita captar datos reales.
+              </p>
+            )}
           </details>
           <form
             className="access-form"
@@ -314,7 +332,9 @@ export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
               </label>
               <label className="check-label">
                 <input type="checkbox" required name="privacy" />
-                Acepto usar datos ficticios y leí el aviso de prueba (
+                {notice
+                  ? "Leí el aviso de privacidad y acepto el tratamiento para gestionar mi turno ("
+                  : "Acepto usar datos ficticios y leí el aviso de prueba ("}
                 {attempt.privacy_policy_version ?? "no disponible"}). Este
                 registro no autoriza marketing.
               </label>
@@ -325,10 +345,23 @@ export function PublicReserve({ catalog }: { catalog: PublicCatalog }) {
                 generes otra reserva.
               </p>
             )}
-            <Button disabled={busy || !slot || !attempt.privacy_policy_version}>
+            <Button
+              disabled={
+                busy ||
+                !slot ||
+                !attempt.privacy_policy_version ||
+                Boolean(
+                  !locked &&
+                  notice &&
+                  notice.version !== attempt.privacy_policy_version,
+                )
+              }
+            >
               {locked
                 ? "Reintentar confirmación"
-                : "Confirmar reserva de prueba"}
+                : notice
+                  ? "Confirmar reserva"
+                  : "Confirmar reserva de prueba"}
             </Button>
           </form>
         </>

@@ -1,4 +1,5 @@
-# Staging preparation only. No production deploy or secrets are authorized here.
+# Explicit deployment guard for staging and a separately bound production site.
+# Configuration alone never opens the private PostgreSQL gate.
 [build]
   command = "node scripts/netlify-build-guard.mjs && npm run build"
   publish = ".next"

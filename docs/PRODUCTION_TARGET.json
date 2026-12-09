@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "purpose": "production-preparation",
+  "hostingProvider": "netlify",
+  "netlifySiteId": "6caa772f-4d9e-410e-86d2-b9469ae12e62",
+  "origin": "https://merivo-turnos.netlify.app",
+  "branch": "codex/production-readiness",
+  "supabaseProjectRef": "vdcqybdjsmwapvkoghqj",
+  "forbiddenSupabaseProjectRefs": [
+    "aadrzawmzrstpyuluxqk",
+    "kuqtskhtsvpluhalxiav"
+  ],
+  "publicBookingsEnabled": false,
+  "deploymentVerified": false,
+  "isolationConfirmed": false
+}

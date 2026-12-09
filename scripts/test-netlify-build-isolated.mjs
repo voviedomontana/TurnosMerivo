@@ -6,8 +6,13 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 
 const root = process.cwd();
-const linux = process.argv[2] === "--linux";
-if (process.argv.slice(2).some((argument) => argument !== "--linux"))
+const linux = process.argv.includes("--linux");
+const production = process.argv.includes("--production");
+if (
+  process.argv
+    .slice(2)
+    .some((argument) => !["--linux", "--production"].includes(argument))
+)
   throw Error("Unsupported option");
 const outputRoot = path.resolve(root, "test-results", "netlify-build");
 const directory = path.resolve(outputRoot, randomUUID());
@@ -70,6 +75,17 @@ Object.assign(env, {
   DEPLOY_PRIME_URL:
     "https://codex-netlify-readiness--merivo-fixture.netlify.app",
 });
+if (production)
+  Object.assign(env, {
+    CONTEXT: "production",
+    BRANCH: "codex/production-readiness",
+    PUBLIC_BOOKING_ENVIRONMENT: "production",
+    PUBLIC_BOOKING_ORIGIN: "https://merivo-production-fixture.netlify.app",
+    DEPLOY_PRIME_URL: "https://merivo-production-fixture.netlify.app",
+    SUPABASE_PROJECT_REF: "bbbbbbbbbbbbbbbbbbbb",
+    NEXT_PUBLIC_SUPABASE_URL: "https://bbbbbbbbbbbbbbbbbbbb.supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_synthetic_build_only",
+  });
 // Netlify CLI replaces DEPLOY_PRIME_URL with a local placeholder. Restore only
 // the synthetic origin inside the copied build command, never in shipped code.
 const configPath = path.join(directory, "netlify.toml");
@@ -84,7 +100,7 @@ writeFileSync(
   path.join(directory, "synthetic-build.mjs"),
   `
 import { spawnSync } from "node:child_process";
-const env = { ...process.env, DEPLOY_PRIME_URL: "https://codex-netlify-readiness--merivo-fixture.netlify.app" };
+const env = { ...process.env, DEPLOY_PRIME_URL: ${JSON.stringify(env.PUBLIC_BOOKING_ORIGIN)} };
 const guard = spawnSync(process.execPath, ["scripts/netlify-build-guard.mjs"], { env, stdio: "inherit" });
 if (guard.status !== 0) process.exit(guard.status ?? 1);
 const build = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build", "--webpack"], { env, stdio: "inherit" });
@@ -93,7 +109,7 @@ process.exit(build.status ?? 1);
 );
 const commands = [
   "npm ci --ignore-scripts --no-audit --no-fund --fetch-timeout=20000 --fetch-retries=0",
-  "npx --yes netlify-cli@27.23.0 build --offline --context branch-deploy",
+  `npx --yes netlify-cli@27.23.0 build --offline --context ${production ? "production" : "branch-deploy"}`,
 ];
 let exitCode = 0;
 const executions = linux ? [commands.join(" && ")] : commands;
@@ -184,6 +200,7 @@ writeFileSync(
       credentialsCopied: false,
       cliOffline: true,
       syntheticBuildMetadata: true,
+      environment: production ? "production" : "staging",
       platform: linux ? "linux-container" : process.platform,
       dependenciesInTemporaryMemory: linux,
     },

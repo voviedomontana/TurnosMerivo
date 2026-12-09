@@ -25,7 +25,7 @@ insert into public.businesses (id, slug, name) values
  ('10000000-0000-4000-8000-000000000003', 'test-closed', 'Closed'),
  ('10000000-0000-4000-8000-000000000004', 'test-suspended', 'Suspended'),
  ('10000000-0000-4000-8000-000000000005', 'test-deleted', 'Deleted');
-insert into public.business_settings (business_id) select id from public.businesses
+insert into public.business_settings (business_id,public_booking_enabled) select id,true from public.businesses
  where id in ('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002',
  '10000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000005');
 update public.business_settings set public_booking_enabled = false
@@ -148,7 +148,7 @@ select ok(not exists (
   where has_table_privilege('authenticated', 'public.' || t, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
 ), 'session table privileges are read-only across every base table');
 select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname in ('app','api','app_internal') and p.prosecdef), 51::bigint, 'the reviewed capabilities include attendance, own-schedule guards and private feedback');
+ where n.nspname in ('app','api','app_internal') and p.prosecdef), 52::bigint, 'the reviewed capabilities include the read-only production gate');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname in ('app','api','app_internal') and p.proowner <> 'postgres'::regrole), 'application functions retain their reviewed owner');
 

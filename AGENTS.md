@@ -152,3 +152,15 @@ el roadmap; registrar diferencias sin sobrescribir documentación técnica aprob
   los candidatos, secretos/alta entropía y privacidad antes de publicar; ejecutar
   checks nuevos y conservar las migraciones históricas intactas. No implica
   autorización de continuar el piloto ni modificar funcionalidades.
+- Autorización posterior 2026-12-08: «avanza con todo para subirlo a produccion».
+  PR-01 incorpora un contrato productivo separado, gate privado cerrado por defecto,
+  vínculo inmutable de origen/sitio/base, aviso versionado y pruebas descartables.
+  Crear sólo migraciones nuevas; las 21 anteriores permanecen intactas. Informe:
+  docs/PRODUCTION_PREPARATION_IMPLEMENTATION_REPORT.md. Rama codex/production-readiness;
+  main y los entornos anteriores se conservan. El usuario confirmó organización Merivo
+  y sólo costo cero: nueva base vdcqybdjsmwapvkoghqj y sitio Netlify merivo-turnos.
+  No habilitar datos reales por crear recursos: exigir configuración privada, pruebas
+  alojadas, custodia/recuperación y aviso revisado antes de abrir el gate. Drive está
+  conectado y existe un respaldo cifrado de staging autorizado, descargado y restaurado
+  en aislado; no confundirlo con recuperación de Auth, SMTP o claves productivas.
+  No tocar la cuenta/MFA local del propietario, Ecosistema Merivo o Google Apps Script.

@@ -4,7 +4,7 @@ grant usage on schema extensions to app_server;
 set local search_path=public,extensions;
 select no_plan();
 insert into public.businesses(id,slug,name) values('1d000000-0000-4000-8000-000000000001','public-booking','Public booking fixture'),('1d000000-0000-4000-8000-000000000002','public-other','Other fixture');
-insert into public.business_settings(business_id,min_notice_minutes,privacy_policy_version) values('1d000000-0000-4000-8000-000000000001',0,'test-notice-v1');
+insert into public.business_settings(business_id,min_notice_minutes,privacy_policy_version,public_booking_enabled) values('1d000000-0000-4000-8000-000000000001',0,'test-notice-v1',true);
 insert into public.staff_members(id,business_id,display_name) values('3d000000-0000-4000-8000-000000000001','1d000000-0000-4000-8000-000000000001','Public staff');
 insert into public.services(id,business_id,name,price_cents,duration_minutes,buffer_minutes) values('5d000000-0000-4000-8000-000000000001','1d000000-0000-4000-8000-000000000001','Public service',150000,30,15);
 insert into public.staff_services(business_id,staff_member_id,service_id) values('1d000000-0000-4000-8000-000000000001','3d000000-0000-4000-8000-000000000001','5d000000-0000-4000-8000-000000000001');

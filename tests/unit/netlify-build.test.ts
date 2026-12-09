@@ -59,7 +59,7 @@ describe("Netlify offline build guard", () => {
   ])("blocks an unapproved build %#", (changes) => {
     expect(check(changes).status).toBe(2);
   });
-  it("embeds only four public identifiers and leaves non-Netlify artifacts unmarked", async () => {
+  it("embeds only public deployment identifiers and leaves non-Netlify artifacts unmarked", async () => {
     for (const [name, value] of Object.entries(buildEnv))
       vi.stubEnv(name, value);
     vi.stubEnv("BOOKING_ENCRYPTION_KEYS", "synthetic-private-key");
@@ -70,6 +70,7 @@ describe("Netlify offline build guard", () => {
       MERIVO_NETLIFY_BUILD_CONTEXT: "branch-deploy",
       MERIVO_NETLIFY_BUILD_BRANCH: "codex/netlify-readiness",
       MERIVO_NETLIFY_BUILD_ORIGIN: origin,
+      MERIVO_NETLIFY_BUILD_DATABASE_REF: "",
     });
     vi.stubEnv("NETLIFY", "");
     vi.resetModules();

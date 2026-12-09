@@ -56,7 +56,10 @@ export async function handlePublicBooking(
     const query = (
       statement: string,
       values: (string | number | null)[] = [],
-    ) => publicQuery(statement, values, trace);
+    ) =>
+      config.productionBinding
+        ? publicQuery(statement, values, trace, config.productionBinding)
+        : publicQuery(statement, values, trace);
     const gate = runtimeGate(config);
     if ((await query(gate.statement, gate.values)) !== true)
       throw new PublicBookingError("PUBLIC_BOOKING_DISABLED", 503);
@@ -166,6 +169,11 @@ export async function handlePublicBooking(
             [p.slug, id, value],
           ),
         );
+      if (
+        config.privacyNotice &&
+        result.privacy_policy_version !== config.privacyNotice.version
+      )
+        throw new PublicBookingError("PRIVACY_NOTICE_UNAVAILABLE", 503);
       setCookie(
         attemptCookie(id),
         value,
@@ -265,6 +273,8 @@ export async function handlePublicBooking(
         attempt = jar.get(attemptCookie(input.attempt_id));
       if (!attempt || !secret.safeParse(attempt).success)
         throw new PublicBookingError("NOT_FOUND", 404);
+      // SQL validates the current notice for a new effect after reauthorizing
+      // the attempt. An authorized historical replay retains its original notice.
       const proof = verifyChallenge(
         config.challenge,
         request.headers.get("x-merivo-challenge") ?? "",

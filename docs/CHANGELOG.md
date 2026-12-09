@@ -1,5 +1,33 @@
 # Registro de cambios de especificación
 
+## 2026-12-08 — PR-01 y recursos productivos separados
+
+Pedido explícito de avanzar con todo para producción; organización Merivo y costo
+cero confirmados. Implementado contrato de build/runtime Netlify, vínculo SQL
+productivo cerrado por defecto, contexto por transacción, If-Match compatible y
+aviso público versionado. Nueva migración 20261208235418; las 21 previas intactas.
+Regresión descartable 697 pgTAP/72 conexiones y HTTP/E2E PASS sobre PostgreSQL
+17.12.0.002. Build local y empaquetado Linux productivo PASS. Inventario final de
+validaciones, riesgos y archivos en PRODUCTION_PREPARATION_IMPLEMENTATION_REPORT.md.
+Supabase y Netlify productivos creados vacíos, separados de staging; sin activar
+reservas. Respaldo de staging cifrado, subido a Drive con autorización específica,
+descargado y restaurado en contenedor sin red. Aviso actualizado con el domicilio
+público informado; retención y configuración externa siguen pendientes.
+AGENTS y documentos actuales se actualizan para registrar esta autorización; no se
+reescribe la arquitectura histórica. No se modifican datos o MFA del propietario.
+
+## 2026-12-08 — Cierre alojado y preparación productiva
+
+Registrada publicación autorizada 8bdb9ce de 20 archivos y deploy Netlify ready;
+crear/reprogramar PASS, cancelación pública pendiente tras CAPTCHA. Gate vencido
+cerrado explícitamente, fixture cancelado mediante su owner real de prueba y
+capacidad revocada; privacidad/UI/HTTP y cero actividad residual verificados.
+PRODUCTION_READINESS_REPORT.md separa pruebas pendientes del contrato productivo
+aún no implementado. PUBLIC_PRIVACY_NOTICE_DRAFT.md incorpora responsable, correo
+público y CABA informados por el usuario; Drive elegido, copia todavía pendiente.
+Nueva ejecución de 63 tests dirigidos PASS; advertencia de cierre de dos servidores Vite.
+Sin nueva funcionalidad, SQL, commit, push o despliegue por estos documentos.
+
 ## 2026-12-07 — Prueba alojada y corrección local de precondiciones Netlify
 
 Ventana sintética ejecutada y cerrada: 32 controles alojados y creación Turnstile

@@ -6,7 +6,7 @@ set local search_path=public,extensions;
 select no_plan();
 insert into auth.users(id,email,email_confirmed_at) select ('0e000000-0000-4000-8000-00000000000'||n)::uuid,'reviews-'||n||'@example.test',now() from generate_series(1,4)n;
 insert into public.businesses(id,slug,name) values('1e000000-0000-4000-8000-000000000001','review-fixture','Reviews'),('1e000000-0000-4000-8000-000000000002','review-other','Other');
-insert into public.business_settings(business_id) values('1e000000-0000-4000-8000-000000000001');
+insert into public.business_settings(business_id,public_booking_enabled) values('1e000000-0000-4000-8000-000000000001',true);
 insert into public.business_members(business_id,user_id,role) select '1e000000-0000-4000-8000-000000000001',('0e000000-0000-4000-8000-00000000000'||n)::uuid,case n when 1 then 'owner' when 2 then 'admin' else 'barber' end from generate_series(1,3)n;
 insert into public.business_members(business_id,user_id,role) values('1e000000-0000-4000-8000-000000000002','0e000000-0000-4000-8000-000000000004','owner');
 insert into public.staff_members(id,business_id,display_name) values('3e000000-0000-4000-8000-000000000001','1e000000-0000-4000-8000-000000000001','Review staff');
