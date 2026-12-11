@@ -24,6 +24,7 @@ function setup(): Record<string, string> {
       "Synthetic approved notice used only by this isolated test configuration; never a real privacy notice.",
     PUBLIC_BOOKING_NETWORK_MODE: "netlify-direct",
     PUBLIC_BOOKING_ORIGIN: origin,
+    URL: origin,
     DEPLOY_PRIME_URL: origin,
     SUPABASE_PROJECT_REF: ref,
     NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`,
@@ -119,6 +120,46 @@ describe("production public booking isolation", () => {
       readyForBookings: false,
     });
   });
+  it("uses the canonical production URL when Netlify reports a release branch alias", async () => {
+    const env = {
+      ...setup(),
+      DEPLOY_PRIME_URL:
+        "https://codex-production-readiness--merivo-production-fixture.netlify.app",
+    };
+    vi.stubEnv("DEPLOY_PRIME_URL", env.DEPLOY_PRIME_URL);
+    const result = spawnSync(
+      process.execPath,
+      ["scripts/netlify-build-guard.mjs"],
+      { env: { ...process.env, ...env }, encoding: "utf8", timeout: 10000 },
+    );
+    expect(result.status).toBe(0);
+    vi.resetModules();
+    const { default: config } = await import("../../next.config");
+    expect(config.env?.MERIVO_NETLIFY_BUILD_ORIGIN).toBe(origin);
+  });
+  it.each([
+    "",
+    "http://merivo-production-fixture.netlify.app",
+    "https://foreign.netlify.app",
+    "https://codex-production-readiness--merivo-production-fixture.netlify.app",
+    origin + "/path",
+    origin + "?token=synthetic-private-value",
+    "https://synthetic-private-value@merivo-production-fixture.netlify.app",
+  ])(
+    "rejects an absent, unsafe or foreign canonical production URL %#",
+    (url) => {
+      const env = { ...setup(), URL: url };
+      const result = spawnSync(
+        process.execPath,
+        ["scripts/netlify-build-guard.mjs"],
+        { env: { ...process.env, ...env }, encoding: "utf8", timeout: 10000 },
+      );
+      expect(result.status).toBe(2);
+      expect(result.stdout + result.stderr).not.toContain(
+        "synthetic-private-value",
+      );
+    },
+  );
   it.each([
     { CONTEXT: "deploy-preview" },
     { BRANCH: "main" },

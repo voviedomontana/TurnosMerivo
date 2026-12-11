@@ -4,6 +4,8 @@ import { z } from "zod";
 const env = process.env;
 const production = env.PUBLIC_BOOKING_ENVIRONMENT === "production";
 const ref = env.SUPABASE_PROJECT_REF;
+// Netlify URL identifies the main site; DEPLOY_PRIME_URL may be a branch alias.
+const buildOrigin = production ? env.URL : env.DEPLOY_PRIME_URL;
 const checks = [
   ["netlify_build", env.NETLIFY === "true"],
   ["not_vercel", env.VERCEL !== "1"],
@@ -27,8 +29,7 @@ const checks = [
     (production
       ? /^https:\/\/[a-z0-9]+(?:-[a-z0-9]+)*\.netlify\.app$/
       : /^https:\/\/codex-netlify-readiness--[a-z0-9-]+\.netlify\.app$/
-    ).test(env.DEPLOY_PRIME_URL ?? "") &&
-      env.DEPLOY_PRIME_URL === env.PUBLIC_BOOKING_ORIGIN,
+    ).test(buildOrigin ?? "") && buildOrigin === env.PUBLIC_BOOKING_ORIGIN,
   ],
   [
     "explicit_environment",

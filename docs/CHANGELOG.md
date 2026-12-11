@@ -1,5 +1,108 @@
 # Registro de cambios de especificación
 
+## 2026-12-11 — Origen canónico de build productivo
+
+Guard y origen compilado usan URL de Netlify en producción; staging conserva
+DEPLOY_PRIME_URL. Sin aceptar aliases/HTTP como origen canónico, cambiar hosts de
+solicitudes, contexto, sitio, base, gates o migraciones. Regresión nueva: 424
+unitarios, 697 pgTAP, 72 escenarios concurrentes, HTTP/E2E y empaquetado Linux
+aprobados en descartable. Diagnóstico temporal retirado del hosting; candidato
+alojado de la corrección todavía pendiente. Evidencia en PRODUCTION_ORIGIN_FIX_REPORT.md.
+
+## 2026-12-11 — Invitación productiva entregada
+
+Auth confirmó SMTP 525 en el primer intento. El titular aprobó una sola IP Amazon
+observada en Brevo y completó su verificación SMS; filtro SMTP activo y origen de
+la PC excluido. Un único reintento aceptado creó el acceso del responsable, quien
+confirmó recepción. Sin membresías, negocio o reservas habilitados; alta/MFA
+alojados y recuperación sin sesión siguen pendientes. Evidencia en
+PRODUCTION_SMTP_PREPARATION_REPORT.md.
+
+## 2026-12-09 — Candidato privado bloqueado por origen
+
+Logs de Netlify restringidos antes de usar secretos en builds. Dos candidatos y un
+diagnóstico temporal terminaron en salida 2 del guard de origen, sin publicar.
+Rama/sitio/base/contexto pasaron; diferencia de metadatos todavía por resolver sin
+relajar el guard. Builds detenidos y filtro restaurado; sin código, commit o push.
+Resultados, identificadores y límites en PRODUCTION_AUTH_CANDIDATE_REPORT.md.
+
+## 2026-12-09 — Contrato Auth productivo alineado
+
+Site URL productiva y plantilla Invite user OTP del repositorio guardadas y
+comprobadas tras navegar/recargar. OTP remoto de ocho a seis dígitos para conservar
+el validador existente; expiración de una hora preservada. Política mínima de diez
+caracteres guardada y máximo de dos factores TOTP comprobado. Sin cuentas, factores,
+envíos o cambios funcionales. Evidencia y límites de redacción en
+PRODUCTION_SMTP_PREPARATION_REPORT.md.
+
+## 2026-12-09 — SMTP guardado; entrega pendiente
+
+El titular completó el guardado en Supabase producción. Una pestaña nueva confirma
+SMTP habilitado, host/puerto/nombre previstos y ausencia de cambios por guardar;
+campos privados redactados. Sin envío, cuentas nuevas o cambios del filtro IP.
+El rechazo local 525 no acredita el comportamiento del origen Supabase Auth.
+Límites Auth consultados sin modificaciones. Evidencia y próximos controles en
+PRODUCTION_SMTP_PREPARATION_REPORT.md.
+
+## 2026-12-09 — Credencial SMTP y restricción de origen
+
+Credencial dedicada recibida en archivos privados; normalización conservadora del
+Login y custodia cifrada con recuperación PASS. STARTTLS real completado, AUTH
+rechazado con 525; panel confirma filtro IP SMTP y clave Activa. Se conserva la
+protección y no se envían mensajes. Registro público Auth productivo desactivado
+para ajustar S2; confirmado por GET de configuración, sin crear usuarios o tocar
+MFA. Formulario SMTP preparado, todavía sin credenciales ingresadas ni guardado.
+Recuperación sin sesión identificada como pendiente. Evidencia y límites en
+PRODUCTION_SMTP_PREPARATION_REPORT.md.
+
+## 2026-12-09 — Plan y remitente Brevo verificados
+
+Alta del titular completada; panel confirma Free y 300 emails diarios disponibles.
+Remitente Merivo verificado, con advertencia de dominio Gmail no autenticado.
+Sin claves SMTP existentes; teléfono aún requiere verificación del titular.
+Preparados archivos privados vacíos con ACL mínima. SMTP Supabase y pruebas de envío
+no ejecutados. Evidencia y límites en PRODUCTION_SMTP_PREPARATION_REPORT.md.
+
+## 2026-12-09 — Registro Brevo pendiente de perfil
+
+Sesión de la cuenta creada presente, pero alta todavía en complete-profile 1/2.
+La revisión automática exigió finalización por el titular y se preparó entrega de
+control; sin eludir el bloqueo, credenciales SMTP, correo enviado, cambio de plan o
+configuración Auth. Estado registrado en PRODUCTION_TURNSTILE_CONFIGURATION_REPORT.md.
+
+## 2026-12-09 — Turnstile productivo separado
+
+Widget productivo creado por el propietario y verificado con hostname único,
+Managed y sin pre-clearance. Siteverify reconoce la clave y rechaza la respuesta
+inválida; desafío real aún pendiente. Custodia cifrada y recuperación desde disco
+PASS. Con aprobación específica se añadieron sus dos variables sólo a production
+de merivo-turnos: catorce en total, cinco secret y nueve públicas, anteriores
+preservadas. Free y builds detenidos verificados. Sin despliegue o apertura real.
+SMTP gratuito todavía pendiente; alcance y límites en
+PRODUCTION_TURNSTILE_CONFIGURATION_REPORT.md.
+
+## 2026-12-09 — Data API, vínculo Git y variables Free
+
+Guardados public/api y autoexposición desactivada en producción; dieciséis pruebas
+HTTP reales PASS sin sesión o datos nuevos. Netlify vinculado sólo a la rama de
+lanzamiento, builds detenidos y PR previews desactivados tras corregir el estado
+inicial de vinculación. Un build automático falló sin publicar ni recibir secretos.
+Functions-only resultó incompatible con Free; tras aprobación específica se cargó
+el lote de cuatro secretos y ocho valores públicos únicamente en production con
+scopes estándar de Free. Sin upgrade, apertura de reservas o deploy solicitado.
+Detalles, limitaciones y pendientes en PRODUCTION_HOSTING_CONFIGURATION_REPORT.md.
+
+## 2026-12-09 — Base productiva aislada y custodia
+
+Contraseña privada verificada y 22 fuentes aplicadas atómicamente sólo a
+merivo-turnos-production, conservando versiones y contenido histórico. RLS/FORCE,
+grants mínimos, identidad app_server y reservas cerradas verificados; SSL exigido.
+Claves productivas y conexión técnica respaldadas cifradas, con restauración
+comprobada y acceso local restringido. Sin fixtures, usuarios, MFA o negocios
+nuevos, despliegues ni cambio de planes. Data API y vínculo Git pendientes de
+confirmación específica. Evidencia y límites en
+PRODUCTION_DATABASE_ACTIVATION_REPORT.md. No cambia la arquitectura histórica.
+
 ## 2026-12-08 — PR-01 y recursos productivos separados
 
 Pedido explícito de avanzar con todo para producción; organización Merivo y costo

@@ -16,7 +16,9 @@ const nextConfig: NextConfig = {
       process.env.NETLIFY === "true" ? (process.env.BRANCH ?? "") : "",
     MERIVO_NETLIFY_BUILD_ORIGIN:
       process.env.NETLIFY === "true"
-        ? (process.env.DEPLOY_PRIME_URL ?? "")
+        ? ((process.env.PUBLIC_BOOKING_ENVIRONMENT === "production"
+            ? process.env.URL
+            : process.env.DEPLOY_PRIME_URL) ?? "")
         : "",
     MERIVO_NETLIFY_BUILD_DATABASE_REF:
       process.env.NETLIFY === "true" &&

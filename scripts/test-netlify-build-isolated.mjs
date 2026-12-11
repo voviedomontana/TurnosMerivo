@@ -81,13 +81,14 @@ if (production)
     BRANCH: "codex/production-readiness",
     PUBLIC_BOOKING_ENVIRONMENT: "production",
     PUBLIC_BOOKING_ORIGIN: "https://merivo-production-fixture.netlify.app",
+    URL: "https://merivo-production-fixture.netlify.app",
     DEPLOY_PRIME_URL: "https://merivo-production-fixture.netlify.app",
     SUPABASE_PROJECT_REF: "bbbbbbbbbbbbbbbbbbbb",
     NEXT_PUBLIC_SUPABASE_URL: "https://bbbbbbbbbbbbbbbbbbbb.supabase.co",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_synthetic_build_only",
   });
-// Netlify CLI replaces DEPLOY_PRIME_URL with a local placeholder. Restore only
-// the synthetic origin inside the copied build command, never in shipped code.
+// Netlify CLI supplies local URL placeholders. Restore only synthetic provider
+// metadata inside the copied build command, never in shipped code.
 const configPath = path.join(directory, "netlify.toml");
 const config = readFileSync(configPath, "utf8");
 const originalCommand = "node scripts/netlify-build-guard.mjs && npm run build";
@@ -100,7 +101,7 @@ writeFileSync(
   path.join(directory, "synthetic-build.mjs"),
   `
 import { spawnSync } from "node:child_process";
-const env = { ...process.env, DEPLOY_PRIME_URL: ${JSON.stringify(env.PUBLIC_BOOKING_ORIGIN)} };
+const env = { ...process.env, DEPLOY_PRIME_URL: ${JSON.stringify(env.PUBLIC_BOOKING_ORIGIN)}, ${production ? `URL: ${JSON.stringify(env.PUBLIC_BOOKING_ORIGIN)}` : ""} };
 const guard = spawnSync(process.execPath, ["scripts/netlify-build-guard.mjs"], { env, stdio: "inherit" });
 if (guard.status !== 0) process.exit(guard.status ?? 1);
 const build = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build", "--webpack"], { env, stdio: "inherit" });

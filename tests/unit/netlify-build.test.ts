@@ -55,6 +55,7 @@ describe("Netlify offline build guard", () => {
     { VERCEL: "1" },
     { PUBLIC_BOOKING_ENVIRONMENT: "production" },
     { PUBLIC_BOOKING_ORIGIN: "https://merivo-fixture.netlify.app" },
+    { URL: origin, DEPLOY_PRIME_URL: "https://foreign.netlify.app" },
     { BOOKING_RECOVERY_KEY: "synthetic-recovery" },
   ])("blocks an unapproved build %#", (changes) => {
     expect(check(changes).status).toBe(2);
