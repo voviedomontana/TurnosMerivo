@@ -24,6 +24,7 @@ import { runPublicCatalogBrowser } from "./public-catalog-browser.mjs";
 import { runPublicBookingBrowser } from "./public-booking-browser.mjs";
 import { runPublicBookingHttp } from "./public-booking-http.mjs";
 import { runBusinessBrandBrowser } from "./business-brand-browser.mjs";
+import { runAuthRecoveryBrowser } from "./auth-recovery-browser.mjs";
 
 export async function runAm0405Browser({
   publicDatabaseUrl,
@@ -34,6 +35,7 @@ export async function runAm0405Browser({
   users,
   business,
   member,
+  recoveryHarness,
 }) {
   const root = process.cwd(),
     project = mkdtempSync(path.join(tmpdir(), "merivo-ui-"));
@@ -293,6 +295,14 @@ export async function runAm0405Browser({
     assert.equal(session.error, null, "Synthetic aal2 session must be valid");
     assert.ok(jar.length > 0);
     browser = await chromium.launch({ headless: true });
+    if (!publicFocus && recoveryHarness) {
+      checkpoint = "recovery OTP and MFA password change";
+      await runAuthRecoveryBrowser({
+        browser,
+        origin,
+        harness: recoveryHarness,
+      });
+    }
     if (!publicFocus) {
       for (const viewport of [
         { width: 1280, height: 900 },

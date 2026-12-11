@@ -311,6 +311,8 @@ try {
       GOTRUE_JWT_EXP: "3600",
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true",
       GOTRUE_MAILER_AUTOCONFIRM: "true",
+      GOTRUE_MAILER_OTP_EXP: "3600",
+      GOTRUE_MAILER_OTP_LENGTH: "6",
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true",
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true",
     },
@@ -685,6 +687,9 @@ try {
     member,
     call,
     ui: process.argv.includes("--ui"),
+    recoveryHarness: (
+      await import("./lib/auth-recovery-browser.mjs")
+    ).createRecoveryHarness({ auth, call, jwtSecret, sql }),
   });
   stage = "A-M06 HTTP retention integration";
   await runAm06Integration({ sql, rest, users, call });

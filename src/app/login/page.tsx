@@ -1,6 +1,7 @@
 import { AccessShell } from "@/components/auth/shell";
 import { LoginForm } from "@/components/auth/forms";
 import { getSupabaseConfig } from "@/lib/supabase/config";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams,
@@ -40,6 +41,9 @@ export default async function LoginPage({
             </p>
           )}
           <LoginForm enabled={enabled} />
+          <Link className="text-link" href="/auth/recuperar">
+            Olvidé mi contraseña
+          </Link>
           <p className="field-hint">
             Si es tu primer ingreso, abrí el email de alta que recibiste. No hay
             registro público.

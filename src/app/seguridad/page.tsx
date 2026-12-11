@@ -16,6 +16,8 @@ export default async function SecurityPage({
   const { data, error } = await client.auth.mfa.listFactors();
   const factor = data?.totp.find((f) => f.status === "verified");
   const query = await searchParams;
+  const recovering = query.recovery === "1";
+  const passwordEnabled = !error && (!factor || aal === "aal2");
   return (
     <AccessShell signedIn>
       <Link className="back-link" href="/app">
@@ -27,6 +29,13 @@ export default async function SecurityPage({
           Seguridad<span>.</span>
         </h1>
         <p>{me.email}</p>
+        {recovering && (
+          <p>
+            Confirmaste el código del correo. Si tenés autenticador, verificalo
+            y después elegí tu nueva contraseña. El correo no reemplaza el
+            segundo factor.
+          </p>
+        )}
       </section>
       <div className="business-grid">
         <section className="product-card security-card">
@@ -44,12 +53,19 @@ export default async function SecurityPage({
               No pudimos consultar tus factores. Intentá nuevamente.
             </p>
           ) : (
-            <MfaForm factorId={factor?.id} />
+            <MfaForm factorId={factor?.id} continueToPassword={recovering} />
           )}
         </section>
         <section className="product-card security-card">
           <h2>Contraseña y sesiones</h2>
-          <PasswordForm />
+          {!passwordEnabled && (
+            <p className="field-hint">
+              Verificá tu autenticador para habilitar el cambio de contraseña.
+              Si perdiste el dispositivo, contactá al administrador; este
+              circuito no elimina MFA.
+            </p>
+          )}
+          <PasswordForm enabled={passwordEnabled} />
           {query.error && (
             <p role="status">
               No pudimos cerrar la sesión. Intentá nuevamente.

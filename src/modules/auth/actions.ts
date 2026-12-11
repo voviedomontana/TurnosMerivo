@@ -102,7 +102,9 @@ export async function verifyAction(
   } catch (error) {
     return { message: accessMessage(error) };
   }
-  redirect("/app");
+  redirect(
+    form.get("continueTo") === "password" ? "/seguridad?recovery=1" : "/app",
+  );
 }
 export async function passwordAction(
   _: ActionState,
@@ -111,6 +113,20 @@ export async function passwordAction(
   try {
     const password = z.string().min(10).max(128).parse(form.get("password"));
     const client = await sessionClient();
+    const { data: factors, error: factorError } =
+      await client.auth.mfa.listFactors();
+    if (factorError || !factors) throw new AccessError("UNAVAILABLE", 503);
+    if (factors.all.some((factor) => factor.status === "verified")) {
+      const { data: assurance, error: assuranceError } =
+        await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assuranceError || !assurance)
+        throw new AccessError("UNAVAILABLE", 503);
+      if (assurance.currentLevel !== "aal2")
+        return {
+          message:
+            "Verificá tu código del autenticador antes de cambiar la contraseña.",
+        };
+    }
     const { error } = await client.auth.updateUser({ password });
     if (error)
       return {

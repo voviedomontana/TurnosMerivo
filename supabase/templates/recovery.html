@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es-AR">
+  <body
+    style="
+      background: #101113;
+      color: #f5f5f4;
+      font-family: Arial, sans-serif;
+      padding: 32px;
+    "
+  >
+    <h1 style="color: #c89c6b">MERIVO</h1>
+    <h2>Recuperá tu contraseña</h2>
+    <p>Recibimos una solicitud para recuperar tu acceso a TurnosMerivo.</p>
+    <p>
+      Abrí
+      <a style="color: #f0747f" href="{{ .SiteURL }}/auth/recuperar"
+        >Recuperar mi contraseña</a
+      >
+      e ingresá este código:
+    </p>
+    <p style="font-size: 28px; letter-spacing: 6px">{{ .Token }}</p>
+    <p>
+      El código vence en una hora y se usa una sola vez. No lo compartas. Si no
+      pediste recuperar tu acceso, ignorá este correo.
+    </p>
+    <p>
+      Si tenés un autenticador configurado, también necesitarás su código.
+      Recuperar la contraseña no elimina la autenticación en dos pasos.
+    </p>
+  </body>
+</html>

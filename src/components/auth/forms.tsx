@@ -57,7 +57,13 @@ export function LoginForm({ enabled }: { enabled: boolean }) {
     </form>
   );
 }
-export function MfaForm({ factorId }: { factorId?: string }) {
+export function MfaForm({
+  factorId,
+  continueToPassword = false,
+}: {
+  factorId?: string;
+  continueToPassword?: boolean;
+}) {
   const [enrollment, enroll, pendingEnroll] = useActionState(enrollAction, {});
   const [state, verify, pending] = useActionState(verifyAction, {});
   const currentFactor = factorId || enrollment.factorId;
@@ -91,6 +97,9 @@ export function MfaForm({ factorId }: { factorId?: string }) {
       {currentFactor && (
         <form action={verify} className="access-form">
           <input type="hidden" name="factorId" value={currentFactor} />
+          {continueToPassword && (
+            <input type="hidden" name="continueTo" value="password" />
+          )}
           <label>
             Código de 6 dígitos
             <input
@@ -112,7 +121,7 @@ export function MfaForm({ factorId }: { factorId?: string }) {
     </div>
   );
 }
-export function PasswordForm() {
+export function PasswordForm({ enabled = true }: { enabled?: boolean }) {
   const [state, action, pending] = useActionState(passwordAction, {});
   return (
     <form action={action} className="access-form">
@@ -122,6 +131,7 @@ export function PasswordForm() {
           name="password"
           type="password"
           autoComplete="new-password"
+          disabled={!enabled}
           required
           minLength={10}
           maxLength={128}
@@ -129,7 +139,7 @@ export function PasswordForm() {
       </label>
       <p className="field-hint">Usá al menos 10 caracteres.</p>
       <Feedback state={state} />
-      <Button type="submit" variant="outline" disabled={pending}>
+      <Button type="submit" variant="outline" disabled={!enabled || pending}>
         Actualizar contraseña
       </Button>
     </form>

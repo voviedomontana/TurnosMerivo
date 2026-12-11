@@ -37,6 +37,7 @@ export async function runAm0405Integration({
   member,
   call,
   ui,
+  recoveryHarness,
 }) {
   const rpc = (name, args, user = users[1], trace) =>
     call(
@@ -217,6 +218,7 @@ export async function runAm0405Integration({
       member,
       publicDatabaseUrl,
       publicFocus,
+      recoveryHarness,
     });
   }
 }

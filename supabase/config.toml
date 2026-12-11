@@ -58,6 +58,10 @@ otp_expiry = 3600
 subject = "Activá tu cuenta de Merivo"
 content_path = "./supabase/templates/invite.html"
 
+[auth.email.template.recovery]
+subject = "Recuperá tu acceso a TurnosMerivo"
+content_path = "./supabase/templates/recovery.html"
+
 [auth.mfa]
 max_enrolled_factors = 2
 

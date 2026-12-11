@@ -1,8 +1,8 @@
 # Identidad exclusiva de Session Barber Studio — 2026-12-11
 
-Estado de desarrollo: personalización implementada y pruebas descartables aprobadas;
-publicación y comprobación alojada de este lote todavía pendientes. Reservas reales
-cerradas. El usuario aportó el afiche después de solicitar un tema exclusivo del
+Estado actualizado: personalización implementada, pruebas descartables aprobadas y
+comprobación alojada privada realizada. Reservas reales cerradas. El usuario aportó
+el afiche después de solicitar un tema exclusivo del
 negocio, conservando la identidad de otras barberías.
 
 ## Diseño aplicado
@@ -82,6 +82,12 @@ autorizados. El favicon general de la plataforma se conserva.
   escritorio/móvil revisadas visualmente, bajo test-results y fuera de Git.
 - Fuentes históricas de migración comprobadas por el runner, sin cambios de tablas,
   permisos, cuenta, contraseña, MFA, gates o datos de producción en este bloque.
+- Comando adicional npm run test:e2e con conexiones vaciadas y servidor independiente
+  en 3187: landing desktop/mobile PASS; dos casos Auth bloqueados por su precondición
+  de URL local 54321 y claves Auth Admin. Resultado global del comando: exit 1,
+  dos PASS y dos FAIL de configuración antes de acceder a Auth. No se configura o
+  modifica la base del propietario para eludirlo. El recorrido real de login/MFA y
+  permisos sí pasó con el runner descartable completo, registrado por separado.
 
 La prueba usa identidades y registros sintéticos independientes. Las promociones del
 afiche no se convierten en texto o datos de prueba comercial de la aplicación. No se
@@ -89,10 +95,32 @@ reutilizan cifras previas como resultados de esta ejecución.
 
 ## Publicación y límites
 
-Antes de publicar: revisar todos los candidatos, privacidad y secretos; conservar
-main y utilizar sólo codex/production-readiness. El sitio y sus previews siguen
-privados, con builds automáticos detenidos. No se habilita el portal a clientes por
-publicar colores o un logo. La comprobación alojada posterior se registra al cierre.
+Se revisaron diecinueve candidatos explícitos, contenido, hashes, privacidad,
+credenciales conocidas y alta entropía: cero hallazgos pendientes. El PNG coincide
+byte a byte con el original y sus chunks no contienen metadatos de texto adicionales.
+Se excluyeron .private, variables, claves, sesiones y resultados de pruebas.
+
+Commit 07b5233b9fe90f0b44a29f9945349b949a15ce16 publicado exclusivamente en
+codex/production-readiness: diecinueve archivos, 758 inserciones y 36 eliminaciones,
+incluidos los registros pendientes del alta y de la comprobación alojada anterior.
+main conserva 7cd26bf8cd1c6e5be8842a9c0c1e210d23a58ec3, verificado remotamente;
+sin merge, PR o force push. Esta actualización posterior al despliegue queda local
+como registro de cierre; el commit fuente contiene el informe previo al despliegue.
+
+Un único build alojado nuevo: deploy 6b1c075f40e623d6f85f10c1, estado ready,
+contexto production y commit esperado. Plan Free confirmado; catorce variables y
+cinco secretos sólo en producción, sin nuevas credenciales o cambios de alcance.
+Sitio y previews protegidos en todos los contextos, logs privados, PR omitidos y
+builds automáticos nuevamente detenidos. No se abrió el gate PostgreSQL ni se
+afirma un saldo restante de créditos a partir de la asignación mensual.
+
+Verificación en el navegador del titular: panel Session con logo cargado, fondo
+rgb(18,24,38), acción #E8E9E3 y un único shell; captura visual revisada. Navegación
+mediante Mis negocios vuelve al selector Merivo, sin logo Session y con acción
+#B71926; regresar al negocio recupera Session. El panel quedó abierto como entrega.
+HTTP anónimo nuevo a /login y /auth/alta: ambos 401 de protección privada. No se
+hicieron escrituras de prueba en producción ni se declara una nueva validación
+pública de reservas por este smoke test visual.
 
 Persisten los pendientes operativos del piloto: catálogo y horarios reales, aviso,
 recuperación del personal, custodia externa productiva, pruebas públicas alojadas y

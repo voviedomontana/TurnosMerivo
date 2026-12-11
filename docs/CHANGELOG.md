@@ -1,5 +1,14 @@
 # Registro de cambios de especificación
 
+## 2026-12-11 — Recuperación de contraseña sin eliminar MFA
+
+Continuación de preparación productiva: código recovery por email y pantalla propia,
+feedback sin enumeración, cambio de contraseña revalidado y AAL2 para factores
+verificados. Plantilla OTP sin secretos en URL; pruebas sólo descartables. No cambia
+el modelo de negocio, permisos, reservas o cuenta del titular. Estado y resultados
+en PRODUCTION_ACCESS_RECOVERY_REPORT.md. Se conserva el cierre local anterior de
+SESSION_BRAND_REPORT.md en el inventario de publicación.
+
 ## 2026-12-11 — Identidad visual exclusiva de Session
 
 Perfil azul noche/blanco/gris y logo original encuadrado del adjunto sólo en las
