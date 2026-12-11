@@ -1,5 +1,22 @@
 # Registro de cambios de especificación
 
+## 2026-12-11 — Identidad visual exclusiva de Session
+
+Perfil azul noche/blanco/gris y logo original encuadrado del adjunto sólo en las
+pantallas de negocio y portal de Session Barber Studio. Plataforma/otros negocios
+conservan Merivo; selección administrativa posterior a membresía/MFA. Sin migraciones,
+permisos, reglas del afiche o apertura de reservas. Nuevas pruebas de marca y regresión
+descartable aprobadas; evidencia y límites en SESSION_BRAND_REPORT.md.
+
+## 2026-12-11 — Session Barber Studio creado
+
+El titular corrigió el nombre propuesto y autorizó Session Barber Studio. Alta de
+mantenimiento atómica del negocio/settings y primer owner de la cuenta existente,
+con raíz, revalidación y dos auditorías correlacionadas; sin Auth/MFA, grants o
+migraciones nuevos. Selector y panel de propietario comprobados en el sitio privado.
+Reservas y runtime cerrados; sin fixtures comerciales. Evidencia y pendientes en
+SESSION_BUSINESS_ACTIVATION_REPORT.md.
+
 ## 2026-12-11 — Origen canónico de build productivo
 
 Guard y origen compilado usan URL de Netlify en producción; staging conserva

@@ -1,12 +1,40 @@
 import Image from "next/image";
+import type { BusinessBrand } from "@/modules/businesses/branding";
 
 export function BrandLogo({
   footer = false,
   href = "#inicio",
+  brand,
 }: {
   footer?: boolean;
   href?: string;
+  brand?: BusinessBrand;
 }) {
+  if (brand?.key === "session")
+    return (
+      <a
+        className="brand brand-session"
+        href={href}
+        aria-label={`${brand.name}, inicio`}
+      >
+        <span
+          className="session-logo-window"
+          role="img"
+          aria-label={brand.name}
+        >
+          <Image
+            className="session-logo-source"
+            src={brand.logoSource}
+            alt=""
+            aria-hidden="true"
+            width={900}
+            height={1600}
+            unoptimized
+            priority={!footer}
+          />
+        </span>
+      </a>
+    );
   return (
     <a
       className={`brand${footer ? " footer-brand" : ""}`}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Store, ShieldCheck } from "lucide-react";
 import { requirePageSession } from "@/modules/auth/page-session";
+import { AccessShell } from "@/components/auth/shell";
 const roles = {
   owner: "Propietario",
   admin: "Administrador",
@@ -12,7 +13,7 @@ export default async function BusinessesPage() {
     aal !== "aal2" &&
     (me.platform_admin || me.memberships.some((m) => m.role !== "barber"));
   return (
-    <>
+    <AccessShell signedIn>
       <section className="product-title">
         <p className="product-eyebrow">TU ESPACIO DE TRABAJO</p>
         <h1>
@@ -66,6 +67,6 @@ export default async function BusinessesPage() {
         </section>
       )}
       <p className="session-caption">Sesión iniciada como {me.email}</p>
-    </>
+    </AccessShell>
   );
 }

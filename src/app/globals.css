@@ -442,6 +442,69 @@
   --color-ring: var(--ring);
   --font-sans: Arial, Helvetica, sans-serif;
 }
+
+/* Session is an explicit business profile, never a global platform theme. */
+.product-shell[data-business-brand="session"] {
+  color-scheme: dark;
+  --brand-black: #121826;
+  --background: #121826;
+  --foreground: #fafafa;
+  --card: #192235;
+  --card-foreground: #fafafa;
+  --popover: #202c41;
+  --popover-foreground: #fafafa;
+  --primary: #e8e9e3;
+  --primary-foreground: #121826;
+  --primary-hover: #ffffff;
+  --primary-soft: #27354b;
+  --secondary: #253147;
+  --secondary-foreground: #e8e9e3;
+  --muted: #202c41;
+  --muted-foreground: #c2c8d2;
+  --accent: #e8e9e3;
+  --accent-foreground: #121826;
+  --brand-gold: #cbd2de;
+  --border: #35435b;
+  --input: #7c8ba3;
+  --ring: #e8e9e3;
+  --destructive-foreground: #121826;
+  --visual-background: #121826;
+  --card-shadow: rgb(4 10 22 / 0.28);
+  background: var(--background);
+  color: var(--foreground);
+}
+.product-shell[data-business-brand="session"] .product-header {
+  flex-wrap: wrap;
+  background: linear-gradient(115deg, #151d2e, #192235);
+}
+.product-shell[data-business-brand="session"] .product-title h1 {
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+.brand-session {
+  flex-shrink: 0;
+}
+.session-logo-window {
+  position: relative;
+  display: block;
+  width: 240px;
+  aspect-ratio: 15 / 7;
+  overflow: hidden;
+}
+/* Display only the original logo region; the supplied raster is never redrawn. */
+.session-logo-source {
+  position: absolute;
+  width: 300%;
+  max-width: none;
+  height: auto;
+  left: -100%;
+  top: -151.428571%;
+}
+@media (max-width: 600px) {
+  .session-logo-window {
+    width: 200px;
+  }
+}
 * {
   box-sizing: border-box;
 }

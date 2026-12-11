@@ -1,7 +1,8 @@
 # Correo entregado y origen productivo — 2026-12-11
 
-Estado al preparar la publicación: entrega SMTP confirmada; corrección del origen
-validada localmente y en descartable, todavía pendiente de comprobación alojada.
+Estado actualizado: entrega SMTP confirmada; corrección validada y desplegada como
+candidato privado. Email, contraseña y MFA del titular confirmados; Session Barber
+Studio creado con reservas cerradas. Alta en SESSION_BUSINESS_ACTIVATION_REPORT.md.
 No hay reservas reales habilitadas. No se modifican migraciones, funciones SQL,
 dependencias, identidad visual o funcionalidades de negocio.
 
@@ -53,8 +54,8 @@ DEPLOY_PRIME_URL ajeno aunque URL coincida con su origen aprobado.
 
 Referencia del proveedor:
 [URLs y metadatos de build](https://docs.netlify.com/build/configure-builds/environment-variables/#deploy-urls-and-metadata).
-Esta corrección contractual todavía debe superar el build alojado; no se cambia
-ninguna variable reservada de Netlify para aparentar un contexto permitido.
+La corrección contractual superó después el build alojado, como se registra al
+final; no se cambia ninguna variable reservada para aparentar un contexto permitido.
 
 ## Archivos de código
 
@@ -73,7 +74,7 @@ motivo. No se reescribe arquitectura histórica.
 | Comprobación                                        | Resultado real                                                                                            |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Lint                                                | PASS                                                                                                      |
-| Formato                                             | PASS antes del cierre documental; se repite sobre el lote final                                           |
+| Formato                                             | PASS sobre el lote final antes de publicar                                                                |
 | Typecheck                                           | PASS                                                                                                      |
 | Unitarios                                           | 424 PASS, 40 archivos                                                                                     |
 | Build Next.js local                                 | PASS con conexiones vaciadas; primer intento sandbox falló sin diagnóstico webpack detallado              |
@@ -96,17 +97,82 @@ sin una medición de carga real sostenida.
 
 ## Publicación y siguientes controles
 
-Lote previsto: cinco archivos de código/pruebas y siete documentos, únicamente en
-codex/production-readiness. Revisar inventario/hash, secretos conocidos, alta
-entropía y privacidad antes de staging explícito y publicación. No incluir .private,
-recibos, .env, respaldos o artefactos de tests. Conservar main sin merge o PR.
+Lote publicado: cinco archivos de código/pruebas y siete documentos, únicamente en
+codex/production-readiness. Se revisaron inventario/hash, secretos conocidos, alta
+entropía y privacidad antes de staging explícito y publicación. Se excluyeron .private,
+recibos, .env, respaldos y artefactos de tests. main se conservó sin merge o PR.
 
-Después de publicar el lote: solicitar un único candidato privado del commit
-revisado, conservar logs privados y restaurar builds detenidos. Probar rutas y
-activación del responsable antes de habilitar un negocio. No considerar terminado
-el MVP por aceptar un correo o compilar una copia sintética.
+Después de publicar el lote se solicitó un único candidato privado del commit
+revisado, con logs privados y builds nuevamente detenidos. Las rutas se comprobaron;
+la activación del responsable sigue pendiente antes de habilitar un negocio. No se
+considera terminado el MVP por aceptar un correo o compilar una copia sintética.
 
-Pendientes de apertura: candidato alojado, alta/MFA y recuperación del personal,
+Pendientes de apertura: alta/MFA y recuperación del personal,
 aviso final, custodia externa productiva, carga real del negocio y políticas,
 pruebas públicas alojadas y consumo del plan gratuito. El SMTP del personal no
 agrega notificaciones comerciales, marketing o correos de reservas al alcance.
+
+## Actualización: publicación y candidato alojado
+
+Se revisaron doce archivos explícitos, contenidos y hashes. Control de secretos
+conocidos, credenciales, JWT, rutas privadas, correos y alta entropía PASS: cuatro
+alertas correspondían a URLs de documentación oficial y una al userinfo sintético
+rechazado por una prueba. Se clasificaron individualmente; cero hallazgos pendientes.
+No se publicaron archivos ignorados, claves, sesiones, respaldos o artefactos locales.
+
+Commit 4b278120e02a836029b6b7146fae2fa288456f66 publicado únicamente en
+codex/production-readiness; doce archivos, 872 inserciones y seis eliminaciones.
+Verificación remota PASS. main conserva 7cd26bf8cd1c6e5be8842a9c0c1e210d23a58ec3;
+sin merge, PR o force push.
+
+Se solicitó un único build del nuevo commit, conservando logs privados y restaurando
+inmediatamente stop_builds=true. Deploy 6b1bf972b89b2560cd2a6776, contexto production,
+commit esperado, estado ready y published_deploy coincidente. La publicación del
+artefacto permanece detrás de la protección privada de Netlify en todos los contextos;
+no equivale a abrir el sitio a clientes. No se habilitó el gate PostgreSQL.
+
+Pruebas alojadas nuevas:
+
+- Navegador con sesión del proveedor: /login muestra formulario activo y marca;
+  /seguridad sin sesión de aplicación redirige a /login; /auth/alta muestra email,
+  código de seis dígitos y Confirmar mi email. Logo cargado.
+- HTTP HTTPS sin cookies: /login y /auth/alta devuelven 401 de protección privada.
+- SQL de sólo lectura después del despliegue: un usuario, cero factores MFA,
+  cero negocios y cero modos runtime habilitados, sin fixtures productivos.
+- Consola del navegador: un TypeError de MutationObserver.observe, sin fuente
+  identificada. No hay referencias a MutationObserver en src/public; no se atribuye
+  automáticamente a la aplicación o al toolbar del proveedor. Las rutas y formularios
+  se renderizaron; no se declara consola limpia ni alta completa por este smoke test.
+
+La compatibilidad del origen queda comprobada por el build alojado exitoso. Sigue
+pendiente que el titular complete OTP, contraseña y MFA; no se modifican sus
+credenciales por el agente. El registro posterior al despliegue de esta sección
+queda local después del commit fuente; sus evidencias privadas permanecen ignoradas.
+
+## Verificación del alta del titular
+
+Después de que el titular devolvió el control, SQL de sólo lectura confirmó email
+verificado y contraseña configurada mediante indicadores booleanos calculados por
+el servidor; no se devolvió, imprimió o guardó el hash. Cero factores TOTP verificados.
+La pantalla /seguridad muestra Configurar autenticador y todavía no muestra Segundo
+factor verificado para esta sesión. Por ello no se marca MFA completo ni se le pide
+al titular repetir el cambio de contraseña. El enrolamiento y sus códigos deben
+completarse personalmente; no se leen QR, semillas, contraseñas o códigos.
+
+### Actualización: MFA y panel verificados
+
+Tras el enrolamiento completado personalmente por el titular se verificó un factor
+TOTP válido en SQL, sin leer su secreto. /seguridad confirmó Segundo factor verificado
+para esta sesión; /app mostró el selector vacío con el usuario esperado. Email y
+contraseña siguen configurados. Cero membresías, cero negocios y cero modos runtime
+habilitados. No se modificaron credenciales, sesiones, grants o datos durante la
+verificación. El ciclo de activación y MFA alojado queda comprobado para esta sesión;
+no equivale a probar recuperación sin sesión o todos los futuros ingresos.
+
+Se preparó una propuesta privada, todavía sin ejecutar, para crear exclusivamente
+el primer negocio y asignar al usuario existente como propietario: nombre Merivo,
+slug merivo y futura ruta /b/merivo, sujetos a confirmación del negocio real. Requiere
+preflight, raíz, revalidación y auditoría de mantenimiento en la misma transacción;
+sin crear platform_admin, nuevas cuentas o fixtures. Preserva sitio privado,
+public_booking_enabled=false y gates cerrados. El nombre del comprador no se infiere
+por extensión de la marca del producto.

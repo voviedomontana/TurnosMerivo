@@ -23,6 +23,7 @@ import { runScheduleBrowser } from "./schedule-browser.mjs";
 import { runPublicCatalogBrowser } from "./public-catalog-browser.mjs";
 import { runPublicBookingBrowser } from "./public-booking-browser.mjs";
 import { runPublicBookingHttp } from "./public-booking-http.mjs";
+import { runBusinessBrandBrowser } from "./business-brand-browser.mjs";
 
 export async function runAm0405Browser({
   publicDatabaseUrl,
@@ -444,6 +445,19 @@ export async function runAm0405Browser({
     }
     checkpoint = "public catalog browser and HTTP";
     await runPublicCatalogBrowser({ browser, origin, sql });
+    if (!publicFocus) {
+      checkpoint = "business branding isolation and responsive UI";
+      await runBusinessBrandBrowser({
+        browser,
+        origin,
+        sql,
+        jar,
+        users,
+        business,
+        gatewayUrl,
+        publicKey,
+      });
+    }
     sql("update app.public_booking_runtime set disposable=true;");
     checkpoint = "public booking HTTP security";
     await runPublicBookingHttp({

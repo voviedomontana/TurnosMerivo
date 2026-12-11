@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { businessBrandForSlug } from "@/modules/businesses/branding";
 import { PublicReserve } from "@/components/public-booking/reserve";
 import { publicConfig, runtimeGate } from "@/modules/public-booking/config";
 import { publicQuery } from "@/modules/public-booking/repository";
@@ -10,17 +11,25 @@ import {
   type PublicCatalog,
 } from "@/modules/businesses/public-catalog";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Servicios y profesionales | TurnosMerivo",
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: `Servicios y profesionales | ${businessBrandForSlug(slug)?.name ?? "TurnosMerivo"}`,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 export default async function PublicCatalogPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const brand = businessBrandForSlug(slug);
   let catalog: PublicCatalog | null = null,
     unavailable = false;
   try {
@@ -47,9 +56,9 @@ export default async function PublicCatalogPage({
       currency: "ARS",
     }).format(value / 100);
   return (
-    <div className="product-shell">
+    <div className="product-shell" data-business-brand={brand?.key}>
       <header className="product-header">
-        <BrandLogo href="/" />
+        <BrandLogo href={brand ? `/b/${slug}` : "/"} brand={brand} />
         <span className="role-badge">Servicios y profesionales</span>
       </header>
       <main className="product-main">
@@ -134,7 +143,7 @@ export default async function PublicCatalogPage({
         )}
       </main>
       <footer className="product-footer">
-        <strong>MERIVO</strong>
+        <strong>{brand?.name ?? "MERIVO"}</strong>
         <p>Tu próximo turno, más cerca.</p>
       </footer>
     </div>

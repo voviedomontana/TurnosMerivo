@@ -1,18 +1,23 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { logoutAction } from "@/modules/auth/actions";
+import type { BusinessBrand } from "@/modules/businesses/branding";
 
 export function AccessShell({
   children,
   signedIn = false,
+  brand,
+  homeHref = "/",
 }: {
   children: React.ReactNode;
   signedIn?: boolean;
+  brand?: BusinessBrand;
+  homeHref?: string;
 }) {
   return (
-    <div className="product-shell">
+    <div className="product-shell" data-business-brand={brand?.key}>
       <header className="product-header">
-        <BrandLogo href="/" />
+        <BrandLogo href={homeHref} brand={brand} />
         <nav aria-label="Acceso">
           {signedIn ? (
             <>
@@ -33,7 +38,8 @@ export function AccessShell({
         {children}
       </main>
       <footer className="product-footer">
-        MERIVO <span>Tu negocio. Tu equipo. Un mismo lugar.</span>
+        {brand?.name ?? "MERIVO"}
+        {!brand && <span>Tu negocio. Tu equipo. Un mismo lugar.</span>}
       </footer>
     </div>
   );

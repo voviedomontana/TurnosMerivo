@@ -164,3 +164,9 @@ el roadmap; registrar diferencias sin sobrescribir documentación técnica aprob
   conectado y existe un respaldo cifrado de staging autorizado, descargado y restaurado
   en aislado; no confundirlo con recuperación de Auth, SMTP o claves productivas.
   No tocar la cuenta/MFA local del propietario, Ecosistema Merivo o Google Apps Script.
+- Personalización posterior autorizada: identidad visual exclusiva de Session Barber
+  Studio a partir del adjunto del usuario. Tema azul noche/blanco/gris sólo dentro
+  del negocio y sus páginas públicas; identidad Merivo para plataforma y otros
+  negocios. Sin nuevas tablas, grants, cambios de reglas, datos del afiche o apertura
+  de reservas. Perfil controlado por slug del contexto ya autorizado; CSS nunca
+  concede acceso. Ver docs/SESSION_BRAND_REPORT.md.
