@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { publicBusinessSchema, isBusinessSlug } from "./schemas";
+import { pricingSchema } from "@/modules/services/promotions";
 export const publicCatalogSchema = z
   .object({
     business: publicBusinessSchema,
@@ -17,6 +18,7 @@ export const publicCatalogSchema = z
                 description: z.string().nullable(),
                 category: z.string().nullable(),
                 price_cents: z.number().int().nonnegative(),
+                pricing: pricingSchema.optional(),
                 currency: z.literal("ARS"),
                 duration_minutes: z.number().int().min(5).max(480),
               })

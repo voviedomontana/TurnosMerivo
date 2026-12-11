@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pricingSchema } from "@/modules/services/promotions";
 const version = z.number().int().min(1).max(2147483647);
 const contextFields = {
   staff: version.optional(),
@@ -36,6 +37,7 @@ export const createAppointmentInput = z
     staff_id: z.uuid(),
     service_id: z.uuid(),
     starts_at: instant,
+    expected_price_cents: z.number().int().min(0).max(2147483647).optional(),
     context_versions: contextVersions,
   })
   .strict();
@@ -91,6 +93,7 @@ export const appointmentDetail = appointmentSummary.extend({
 });
 export type AppointmentDetail = z.infer<typeof appointmentDetail>;
 export const bookingPreview = z.object({
+  pricing: pricingSchema.optional(),
   mode: z.literal("schedule_preview"),
   can_book: z.literal(false),
   occupancy_checked: z.literal(true),

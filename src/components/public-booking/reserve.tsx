@@ -1,7 +1,8 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { ServicePrice } from "@/components/catalog/service-price";
 import type { PublicCatalog } from "@/modules/businesses/public-catalog";
 import {
   publicFetch,
@@ -36,6 +37,27 @@ export function PublicReserve({
     [locked, setLocked] = useState(false),
     [result, setResult] = useState<{ manage_url: string } | null>(null);
   const draft = useRef<{ body: unknown; id: string; key: string } | null>(null);
+  useEffect(() => {
+    const pricing = preview?.pricing;
+    if (!pricing?.valid_until || locked || draft.current) return;
+    const timer = setTimeout(
+      () => {
+        setPreview(null);
+        setSlot("");
+        setMessage(
+          "La cotización venció. Consultá nuevamente los horarios y el precio.",
+        );
+      },
+      Math.min(
+        Math.max(
+          0,
+          Date.parse(pricing.valid_until) - Date.parse(pricing.evaluated_at),
+        ) + 100,
+        2147483647,
+      ),
+    );
+    return () => clearTimeout(timer);
+  }, [preview, locked]);
   const professional = catalog.professionals.find((p) => p.id === staff);
   async function run(work: () => Promise<void>) {
     setBusy(true);
@@ -134,6 +156,10 @@ export function PublicReserve({
       ) {
         setLocked(false);
         draft.current = null;
+        if (error.code === "PRECONDITION_FAILED") {
+          setPreview(null);
+          setSlot("");
+        }
       }
       throw error;
     }
@@ -268,12 +294,13 @@ export function PublicReserve({
               </Button>
               {preview && (
                 <>
+                  <ServicePrice
+                    price={preview.price_cents}
+                    pricing={preview.pricing ?? undefined}
+                    timezone={preview.timezone}
+                  />
                   <p>
-                    {new Intl.NumberFormat("es-AR", {
-                      style: "currency",
-                      currency: "ARS",
-                    }).format(preview.price_cents / 100)}{" "}
-                    · {preview.duration_minutes} min · Horarios de{" "}
+                    {preview.duration_minutes} min · Horarios de{" "}
                     {preview.timezone}
                   </p>
                   <label>

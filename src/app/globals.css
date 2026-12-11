@@ -508,6 +508,14 @@
 * {
   box-sizing: border-box;
 }
+.service-price {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.service-price s {
+  color: var(--muted-foreground);
+}
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 28px;

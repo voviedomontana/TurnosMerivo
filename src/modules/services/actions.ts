@@ -5,7 +5,8 @@ import { getRequestId } from "@/lib/http/request-id";
 import { rpc } from "@/modules/auth/service";
 import { staffInput } from "@/modules/staff/schemas";
 import { moneyToCents, serviceInput } from "./schemas";
-import { catalogMessage } from "./catalog";
+import { catalogMessage, readCatalog } from "./catalog";
+import { localPromotionInstant } from "./promotions";
 export type CatalogActionState = {
   message?: string;
   request_id?: string;
@@ -55,7 +56,32 @@ export async function saveServiceAction(
 ): Promise<CatalogActionState> {
   const trace = getRequestId();
   try {
+    let promotion = {};
+    if (form.get("promotion_fields_present") === "1") {
+      const catalog = await readCatalog(z.uuid().parse(form.get("businessId")));
+      if (catalog.pricing_version < 2)
+        throw new Error("PROMOTIONS_UNAVAILABLE");
+      promotion =
+        form.get("promotion_enabled") === "on"
+          ? {
+              promotion_price_cents: moneyToCents(form.get("promotion_price")),
+              promotion_starts_at: localPromotionInstant(
+                z.string().parse(form.get("promotion_start")),
+                catalog.timezone,
+              ),
+              promotion_ends_at: localPromotionInstant(
+                z.string().parse(form.get("promotion_end")),
+                catalog.timezone,
+              ),
+            }
+          : {
+              promotion_price_cents: null,
+              promotion_starts_at: null,
+              promotion_ends_at: null,
+            };
+    }
     const data = serviceInput.parse({
+      ...promotion,
       name: form.get("name"),
       description: form.get("description") || null,
       category: form.get("category") || null,

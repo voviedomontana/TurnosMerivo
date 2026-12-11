@@ -82,6 +82,7 @@ export async function handleScheduleRequest(
           service_version: data.service_version,
           global_version: data.global_version,
           price_cents: data.price_cents,
+          pricing: data.pricing,
           duration_minutes: data.duration_minutes,
           buffer_minutes: data.buffer_minutes,
           days: data.days.map((d) => ({ date: d.date, warning: d.warning })),

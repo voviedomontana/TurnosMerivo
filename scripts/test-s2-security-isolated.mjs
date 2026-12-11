@@ -14,6 +14,10 @@ import { runAttendanceConcurrency } from "./lib/attendance-concurrency.mjs";
 import { runPrivateReviewConcurrency } from "./lib/private-review-concurrency.mjs";
 import { runPublicBookingConcurrency } from "./lib/public-booking-concurrency.mjs";
 import { runProductionGateConcurrency } from "./lib/production-gate-concurrency.mjs";
+import {
+  runServicePromotionConcurrency,
+  verifyPromotionLegacyMigration,
+} from "./lib/service-promotion-concurrency.mjs";
 import { runDataApiContract } from "./lib/data-api-contract.mjs";
 import {
   runAm0405Integration,
@@ -326,6 +330,8 @@ try {
     const migration = readFileSync(`supabase/migrations/${file}`, "utf8");
     if (file === "20261101000600_correlate_membership_requests.sql")
       verifyAm04LegacyMigration(sql, migration);
+    if (file === "20261211161406_service_promotions.sql")
+      verifyPromotionLegacyMigration(sql, migration);
     sql(migration);
   }
   stage = "pgTAP regression";
@@ -345,6 +351,12 @@ try {
     total += count;
     console.log(`${file}: ${count} assertions passed (rolled back).`);
   }
+  stage = "service promotion independent connections";
+  const promotionCases = await runServicePromotionConcurrency({
+    sql,
+    dbName: names.db,
+    prefix,
+  });
   stage = "private review independent connections";
   const reviewCases = await runPrivateReviewConcurrency({
     sql,
@@ -700,7 +712,7 @@ try {
     prefix,
   });
   console.log(
-    `PASS: ${total} pgTAP assertions; ${concurrentCases + ttlCases + catalogCases + customerCases + scheduleCases + appointmentCases + publicBookingCases + attendanceCases + reviewCases + productionCases} independent-connection scenarios (${productionCases} production gate, ${ttlCases} A-M06, ${catalogCases} catalog, ${customerCases} customers, ${scheduleCases} scheduling, ${appointmentCases} appointments, ${publicBookingCases} public booking, ${attendanceCases} attendance, ${reviewCases} private reviews); real password login, TOTP aal2, selector, private/table reads, tenant isolation, roles, invitation acceptance, LAST_OWNER HTTP 409 and failed-write rollback.`,
+    `PASS: ${total} pgTAP assertions; ${concurrentCases + ttlCases + catalogCases + customerCases + scheduleCases + appointmentCases + publicBookingCases + attendanceCases + reviewCases + productionCases + promotionCases} independent-connection scenarios (${promotionCases} promotions, ${productionCases} production gate, ${ttlCases} A-M06, ${catalogCases} catalog, ${customerCases} customers, ${scheduleCases} scheduling, ${appointmentCases} appointments, ${publicBookingCases} public booking, ${attendanceCases} attendance, ${reviewCases} private reviews); real password login, TOTP aal2, selector, private/table reads, tenant isolation, roles, invitation acceptance, LAST_OWNER HTTP 409 and failed-write rollback.`,
   );
 } catch (error) {
   // Assertion messages are constant descriptions; never serialize actual sessions.

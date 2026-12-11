@@ -170,3 +170,18 @@ el roadmap; registrar diferencias sin sobrescribir documentación técnica aprob
   negocios. Sin nuevas tablas, grants, cambios de reglas, datos del afiche o apertura
   de reservas. Perfil controlado por slug del contexto ya autorizado; CSS nunca
   concede acceso. Ver docs/SESSION_BRAND_REPORT.md.
+- Aprobación posterior explícita: implementar SERVICE_PROMOTION_PROPOSAL.md sólo en
+  descartable. Precio habitual/promocional y ventana por confirmación, snapshots
+  conservados, cotizaciones revalidadas y UI compatible. Crear migración nueva sin
+  alterar las veintidós anteriores. No aplicar ni desplegar este bloque en producción,
+  cambiar cuentas/MFA, abrir reservas, agregar scheduler o servicios pagos.
+  Implementación y validaciones en docs/SERVICE_PROMOTION_IMPLEMENTATION_REPORT.md;
+  fuente nueva 20261211161406, todavía sin activación remota.
+- Continuación explícita 2026-12-11: completar la aplicación real de Session para
+  producción, manteniendo los planes gratuitos. Permite preparar y activar el lote
+  de promociones en el destino productivo ya identificado, con respaldo y regresión,
+  publicación revisada sólo en codex/production-readiness y despliegue coordinado.
+  Preservar main, cuentas/MFA, datos y migraciones históricas. La apertura a clientes
+  exige cerrar los pendientes de aviso, custodia/recuperación y pruebas alojadas;
+  no equivale a habilitar gates por terminar una etapa técnica. Altas de prueba y
+  transferencias sensibles nuevas conservan su autorización específica.

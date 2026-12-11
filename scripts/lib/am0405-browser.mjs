@@ -16,6 +16,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createServerClient } from "@supabase/ssr";
 import { chromium, expect } from "@playwright/test";
 import { runCatalogBrowser } from "./catalog-browser.mjs";
+import { runServicePromotionBrowser } from "./service-promotion-browser.mjs";
 import { runCustomerBrowser } from "./customer-browser.mjs";
 import { runAttendanceBrowser } from "./attendance-browser.mjs";
 import { runPrivateReviewBrowser } from "./private-review-browser.mjs";
@@ -453,6 +454,8 @@ export async function runAm0405Browser({
       checkpoint = "attendance browser and HTTP";
       await runAttendanceBrowser({ browser, origin, jar, users, sql });
     }
+    checkpoint = "service promotion browser and HTTP";
+    await runServicePromotionBrowser({ browser, origin, sql, users, jar });
     checkpoint = "public catalog browser and HTTP";
     await runPublicCatalogBrowser({ browser, origin, sql });
     if (!publicFocus) {

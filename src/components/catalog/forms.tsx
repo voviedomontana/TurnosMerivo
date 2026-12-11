@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { promotionInputValue } from "@/modules/services/promotions";
 import { Button } from "@/components/ui/button";
 import {
   saveServiceAction,
@@ -37,15 +38,36 @@ function Feedback({ state }: { state: CatalogActionState }) {
     </p>
   ) : null;
 }
-export function ServiceForm(props: Base & { service?: ServiceRecord }) {
+export function ServiceForm(
+  props: Base & {
+    service?: ServiceRecord;
+    timezone?: string;
+    promotionsSupported?: boolean;
+  },
+) {
   const [state, action, pending] = useActionState(saveServiceAction, {}),
     ref = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state.success && !props.version) ref.current?.reset();
-  }, [state, props.version]);
   const s = props.service;
+  const [promotionDraft, setPromotionDraft] = useState<{
+    version?: number;
+    enabled: boolean;
+  } | null>(null);
+  const promotionEnabled =
+    promotionDraft && promotionDraft.version === props.version
+      ? promotionDraft.enabled
+      : s?.promotion_price_cents != null;
+  useEffect(() => {
+    if (state.success && !props.version) {
+      ref.current?.reset();
+    }
+  }, [state, props.version]);
   return (
-    <form ref={ref} action={action} className="access-form">
+    <form
+      ref={ref}
+      action={action}
+      className="access-form"
+      onReset={() => setPromotionDraft(null)}
+    >
       <Hidden {...props} />
       <label>
         Nombre del servicio
@@ -91,6 +113,74 @@ export function ServiceForm(props: Base & { service?: ServiceRecord }) {
           />
         </label>
       </div>
+      {props.promotionsSupported && (
+        <fieldset className="access-form">
+          <legend>Promoción por tiempo limitado</legend>
+          <input type="hidden" name="promotion_fields_present" value="1" />
+          <label className="check-label">
+            <input
+              type="checkbox"
+              name="promotion_enabled"
+              checked={promotionEnabled}
+              onChange={(event) =>
+                setPromotionDraft({
+                  version: props.version,
+                  enabled: event.target.checked,
+                })
+              }
+            />
+            Activar promoción
+          </label>
+          <p className="field-hint">
+            El precio de arriba es el habitual. La promoción aplica al confirmar
+            dentro de la ventana; el turno conserva ese precio.
+          </p>
+          {promotionEnabled && (
+            <>
+              <label>
+                Precio promocional (ARS)
+                <input
+                  name="promotion_price"
+                  inputMode="decimal"
+                  required
+                  defaultValue={
+                    s?.promotion_price_cents == null
+                      ? ""
+                      : (s.promotion_price_cents / 100).toFixed(2)
+                  }
+                />
+              </label>
+              <p className="field-hint">
+                Fechas y horas de {props.timezone}. El fin es exclusivo.
+              </p>
+              <label>
+                Inicio de promoción
+                <input
+                  type="datetime-local"
+                  name="promotion_start"
+                  required
+                  defaultValue={promotionInputValue(
+                    s?.promotion_starts_at,
+                    props.timezone ?? "UTC",
+                  )}
+                />
+              </label>
+              <label>
+                Fin de promoción
+                <input
+                  type="datetime-local"
+                  name="promotion_end"
+                  required
+                  defaultValue={promotionInputValue(
+                    s?.promotion_ends_at,
+                    props.timezone ?? "UTC",
+                  )}
+                />
+              </label>
+            </>
+          )}
+        </fieldset>
+      )}
       <div className="catalog-fields">
         <label>
           Tiempo posterior (minutos)

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pricingSchema } from "@/modules/services/promotions";
 export const localDate = z.iso.date();
 export const interval = z
   .object({
@@ -94,6 +95,7 @@ export const scheduleSchema = z.object({
 export type ScheduleData = z.infer<typeof scheduleSchema>;
 const utcInterval = z.object({ start: z.string(), end: z.string() });
 export const previewSource = z.object({
+  pricing: pricingSchema.optional(),
   mode: z.literal("schedule_preview"),
   can_book: z.literal(false),
   occupancy_checked: z.boolean(),

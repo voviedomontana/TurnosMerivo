@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pricingSchema } from "@/modules/services/promotions";
 import { customerInput } from "@/modules/customers/schemas";
 export const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 export const createInput = z
@@ -24,6 +25,7 @@ export const changeInput = z
   .strict();
 export const availabilitySchema = z
   .object({
+    pricing: pricingSchema.nullable().optional(),
     quote_id: z.uuid(),
     timezone: z.string(),
     price_cents: z.number().int().nonnegative(),

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { requireBusinessPage } from "@/modules/auth/page-session";
 import { readCatalog } from "@/modules/services/catalog";
 import { ServiceForm, CatalogStateForm } from "@/components/catalog/forms";
+import { ServicePrice } from "@/components/catalog/service-price";
+import { PricingBoundary } from "@/components/catalog/pricing-boundary";
 export default async function ServicesPage({
   params,
   searchParams,
@@ -21,6 +23,7 @@ export default async function ServicesPage({
   );
   return (
     <>
+      <PricingBoundary prices={catalog.services.map((s) => s.pricing)} />
       <Link className="back-link" href={`/app/${businessId}`}>
         ← {member.name}
       </Link>
@@ -58,11 +61,12 @@ export default async function ServicesPage({
                         : "Inactivo"}
                   </span>
                 </div>
+                <ServicePrice
+                  price={s.price_cents}
+                  pricing={s.pricing}
+                  timezone={catalog.timezone}
+                />
                 <p>
-                  {new Intl.NumberFormat("es-AR", {
-                    style: "currency",
-                    currency: "ARS",
-                  }).format(s.price_cents / 100)}{" "}
                   · {s.duration_minutes} min
                   {s.buffer_minutes
                     ? ` + ${s.buffer_minutes} min posteriores`
@@ -77,6 +81,8 @@ export default async function ServicesPage({
                       version={s.version}
                       requestKey={randomUUID()}
                       service={s}
+                      timezone={catalog.timezone}
+                      promotionsSupported={catalog.pricing_version >= 2}
                     />
                   </details>
                 ) : (
@@ -119,6 +125,8 @@ export default async function ServicesPage({
               businessId={businessId}
               id={randomUUID()}
               requestKey={randomUUID()}
+              timezone={catalog.timezone}
+              promotionsSupported={catalog.pricing_version >= 2}
             />
           </aside>
         )}

@@ -1,5 +1,40 @@
 # Registro de cambios de especificación
 
+## 2026-12-11 — Continuación de la activación real de Session
+
+Pedido explícito de completar producción en los planes gratuitos. Se retoma el
+lote de promociones con preflight remoto, regresión nueva y respaldo cifrado
+restaurado en aislado, conservando los gates cerrados. Alcance y resultados actuales
+en SESSION_PRODUCTION_ACTIVATION_REPORT.md. No equivale a apertura pública ni a
+permisos generales para otras bases, cuentas, servicios pagos o migraciones históricas.
+
+## 2026-12-11 — Promociones implementadas y validadas sólo en descartable
+
+Modelo SERVICE_PROMOTION_PROPOSAL.md aprobado explícitamente. Nueva migración 23,
+precio habitual/promocional, ventana por confirmación, cotizaciones revalidadas,
+snapshots y replay conservados, UI y pruebas SQL/HTTP/concurrencia/E2E. Las 22 fuentes
+históricas permanecen intactas. Sin publicación, despliegue, migración remota o
+apertura de reservas; limitación de parsers antiguos y activación coordinada
+documentadas en SERVICE_PROMOTION_IMPLEMENTATION_REPORT.md. No cambia alcance,
+dependencias, marca, cuentas/MFA o planes gratuitos.
+
+## 2026-12-11 — Propuesta de promociones con ventana temporal
+
+Se registran las reglas confirmadas de precio habitual/promocional, vigencia por
+confirmación y ventana del 13/12 de 12:00 a 20:00 en Buenos Aires. Modelo, contratos,
+compatibilidad y pruebas propuestos en SERVICE_PROMOTION_PROPOSAL.md; todavía sin
+SQL o implementación de promociones. Los cambios operativos de horarios pedidos
+aparte usan el flujo existente y mantienen reservas cerradas.
+
+## 2026-12-11 — Plantilla de recuperación y despliegue privado activados
+
+Aplicación autorizada de la plantilla recovery en Supabase producción, con asunto
+y cuerpo comprobados después de recargar. Un único deploy privado de 33443a9 listo
+en Netlify; Free confirmado en ambos proveedores, builds automáticos detenidos y
+reservas cerradas en SQL antes/después. Smoke HTTP/UI sin enviar correos o cambiar
+cuentas/MFA. Recepción SMTP de recuperación pendiente. Evidencia actualizada en
+PRODUCTION_ACCESS_RECOVERY_REPORT.md; sin código, migraciones o publicación nuevos.
+
 ## 2026-12-11 — Recuperación de contraseña sin eliminar MFA
 
 Continuación de preparación productiva: código recovery por email y pantalla propia,

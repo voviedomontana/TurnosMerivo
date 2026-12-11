@@ -1,8 +1,10 @@
 # Recuperación de acceso del personal — 2026-12-11
 
-Estado: implementado y validado en descartable; publicación y plantilla alojada
-pendientes por límite de revisión automática. No se declara recuperación productiva
-terminada ni se modificó la cuenta del titular.
+Estado actualizado: plantilla aplicada y despliegue privado verificado del commit
+33443a9d184ef4cc04bed9ce1f509696ec843bf8. Reservas cerradas; Supabase y Netlify Free
+confirmados. Recepción real del correo de recuperación todavía pendiente; no se
+modificó la cuenta del titular. Las secciones anteriores al cierre alojado conservan
+la secuencia de preparación y el bloqueo de revisión ya resuelto.
 Continuación autorizada por el titular para cerrar pendientes técnicos de producción.
 No se inventan profesionales, servicios, precios o jornadas. Las reservas permanecen
 cerradas y los planes gratuitos se conservan.
@@ -98,6 +100,21 @@ previo: 07b5233b9fe90f0b44a29f9945349b949a15ce16, con la identidad Session. main
 las migraciones se conservan. No se envió email de recuperación al titular, se alteró
 su contraseña/TOTP, se agregaron cuentas productivas o se abrió el sitio.
 
+### Cierre independiente: publicación del código
+
+La revisión final PASS congeló dieciocho archivos, incluidos el cierre documental
+de la marca anterior. Staging explícito y contenido comprobado; commit
+33443a9d184ef4cc04bed9ce1f509696ec843bf8, 892 inserciones y 13 eliminaciones.
+Push exclusivo a codex/production-readiness y verificación remota PASS. main
+conserva 7cd26bf8cd1c6e5be8842a9c0c1e210d23a58ec3; sin merge, PR o force push.
+La publicación de Git es independiente del acceso UI rechazado y no ejecuta ese
+acceso por otra vía. Netlify se comprobó privado y detenido antes del push.
+
+La web continúa en el deploy de marca 6b1c075f40e623d6f85f10c1 y commit 07b5233;
+no se solicitó build nuevo. La nueva ruta de recuperación todavía no está alojada.
+No se cambió la plantilla remota, SMTP, MFA, cuenta o ningún gate. Esta sección
+posterior al push queda local como recibo de cierre, sin un segundo commit.
+
 Orden para retomar: revisar hashes finales y publicar sólo codex/production-readiness;
 aplicar exclusivamente la plantilla recovery revisada y comprobar su persistencia;
 realizar un build privado en Free y restaurar builds detenidos; comprobar la nueva
@@ -106,7 +123,70 @@ y una cuenta de prueba en el entorno autorizado, nunca resetear al propietario.
 
 ## Operación y pendientes de apertura
 
-- La plantilla alojada debe coincidir con el circuito OTP antes de utilizarlo.
+### Activación posterior autorizada de plantilla y candidato privado
+
+El titular pidió aplicar exclusivamente la plantilla y el despliegue pendientes,
+con reservas cerradas y planes gratuitos. El límite anterior de revisión del
+navegador dejó de impedir el acceso en esta ejecución.
+
+La organización Supabase Merivo confirmó plan free. En el proyecto productivo
+vdcqybdjsmwapvkoghqj se guardaron sólo el asunto Recuperá tu acceso a TurnosMerivo
+y el cuerpo de supabase/templates/recovery.html. Tras desaparecer Cancel y quedar
+Save changes deshabilitado, se recargó el panel y se copió la fuente del editor:
+coincidencia exacta con el archivo normalizando CRLF/fin de archivo, sin enlace
+ConfirmationURL. El asunto persistió. No se modificaron SMTP, URLs, límites Auth,
+factores, cuentas o permisos; no se envió un correo ni se generó un OTP real.
+
+El primer intento de cargar el cuerpo con setValue anexó contenido al editor;
+se detectó en Preview antes de guardarlo y se reemplazó todo mediante selección
+completa y pegado. El primer guardado no quedó confirmado antes de recargar:
+apareció Unsaved changes y se conservó la edición. El guardado posterior y su
+persistencia sí quedaron comprobados. No se tomó una vista previa como prueba de
+configuración guardada.
+
+Preflight de sólo lectura: un negocio, cero negocios con public_booking_enabled,
+cero modos runtime habilitados, 22 migraciones, un usuario y un TOTP verificado.
+Auth público confirmó signup deshabilitado, confirmación requerida y email activo.
+No se leen hashes de contraseña, semillas, tokens o datos de clientes.
+
+Netlify confirmó Free, sitio merivo-turnos, rama codex/production-readiness,
+privacidad de todos los contextos, logs privados y catorce variables/cinco secretos
+existentes sólo en producción. HEAD y refs remotas coincidían con 33443a9 y main
+original. Se solicitó un único build del commit completo revisado, sin cargar claves
+nuevas ni cambiar sus alcances; stop_builds se restauró en finally y se comprobó.
+El resultado alojado y las verificaciones posteriores se registran al cierre.
+
+Resultado: build 6b1c170d5dc08608f197445e y deploy 6b1c170d5dc08608f1974460,
+estado ready, contexto production, commit completo esperado y published_deploy
+coincidente. No hubo segundo intento de build, cambios de plan, integraciones,
+migraciones o ampliación de permisos. Todos los contextos siguen privados,
+stop_builds=true y private_logs=true. No se infiere saldo restante de créditos
+por confirmar Free; no se solicita un upgrade para completar este trabajo.
+
+Verificaciones posteriores nuevas:
+
+- SQL sólo lectura repitió los indicadores: 1 negocio, 0 habilitados para reservas,
+  0 modos runtime activos, 22 migraciones, 1 usuario y 1 factor verificado.
+- HTTP sin cookies a /login, /auth/alta, /auth/recuperar y /b/session-barber-studio:
+  cuatro respuestas 401 de la protección privada, sin credenciales enviadas.
+- Navegador con sesión del proveedor: /auth/recuperar muestra título propio,
+  solicitud por email y confirmación de código, ambos botones habilitados;
+  referrer no-referrer y sin desborde horizontal. Captura visual revisada.
+- Navegación recuperación → login → Olvidé mi contraseña → recuperación PASS;
+  la pantalla quedó disponible como entrega. No se enviaron formularios, correos,
+  contraseñas o códigos ni se alteró la sesión de aplicación para esta prueba.
+- La plantilla persistida es idéntica al archivo revisado. No se realizaron
+  cambios funcionales de código: se desplegó el commit validado previamente.
+  Las suites locales/descartables de 446/697/72 arriba no se repitieron por esta
+  activación y no se presentan como ejecuciones nuevas del despliegue.
+
+Se actualizan únicamente este informe y CHANGELOG como evidencia local, sin un
+nuevo commit/push o publicación documental. Sigue pendiente demostrar entrega
+SMTP de recuperación en una cuenta de prueba autorizada y completar los demás
+requisitos del piloto antes de captar datos reales. Que el formulario esté alojado
+no acredita recepción del email ni autoriza abrir las reservas.
+
+- Plantilla alojada alineada con el circuito OTP y persistencia comprobada.
 - El envío SMTP ya demostrado para invitación no demuestra recuperación entregada.
   No se envían solicitudes a la cuenta del titular ni se cambia su contraseña/MFA
   como parte de una prueba automatizada.

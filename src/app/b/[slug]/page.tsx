@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { ServicePrice } from "@/components/catalog/service-price";
+import { PricingBoundary } from "@/components/catalog/pricing-boundary";
 import { businessBrandForSlug } from "@/modules/businesses/branding";
 import { PublicReserve } from "@/components/public-booking/reserve";
 import { publicConfig, runtimeGate } from "@/modules/public-booking/config";
@@ -50,11 +52,6 @@ export default async function PublicCatalogPage({
   } catch {
     /* Public writes stay disabled without isolated runtime custody. */
   }
-  const money = (value: number) =>
-    new Intl.NumberFormat("es-AR", {
-      style: "currency",
-      currency: "ARS",
-    }).format(value / 100);
   return (
     <div className="product-shell" data-business-brand={brand?.key}>
       <header className="product-header">
@@ -64,6 +61,11 @@ export default async function PublicCatalogPage({
       <main className="product-main">
         {catalog ? (
           <>
+            <PricingBoundary
+              prices={catalog.professionals.flatMap((p) =>
+                p.services.map((s) => s.pricing),
+              )}
+            />
             <section className="product-title">
               <p className="product-eyebrow">TU PRÓXIMO CORTE EMPIEZA ACÁ</p>
               <h1>
@@ -118,7 +120,11 @@ export default async function PublicCatalogPage({
                           {s.description && <p>{s.description}</p>}
                           <p>{s.duration_minutes} min</p>
                         </div>
-                        <strong>{money(s.price_cents)}</strong>
+                        <ServicePrice
+                          price={s.price_cents}
+                          pricing={s.pricing}
+                          timezone={catalog.business.timezone}
+                        />
                       </li>
                     ))}
                   </ul>

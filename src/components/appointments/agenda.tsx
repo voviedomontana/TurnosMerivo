@@ -1,6 +1,6 @@
 "use client";
 import { ifMatchHeaders } from "@/lib/http/if-match";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/modules/services/catalog";
@@ -55,6 +55,27 @@ export function AgendaManager({
     key: string;
     id: string;
   } | null>(null);
+  useEffect(() => {
+    const pricing = preview?.pricing;
+    if (!pricing?.valid_until || busy || attempt.current) return;
+    const timer = setTimeout(
+      () => {
+        setPreview(null);
+        setSlot("");
+        setMessage(
+          "La cotización venció. Volvé a consultar los horarios y el precio antes de confirmar.",
+        );
+      },
+      Math.min(
+        Math.max(
+          0,
+          Date.parse(pricing.valid_until) - Date.parse(pricing.evaluated_at),
+        ) + 100,
+        2147483647,
+      ),
+    );
+    return () => clearTimeout(timer);
+  }, [preview, busy]);
   function identity(body: unknown) {
     const fingerprint = JSON.stringify(body);
     if (attempt.current?.fingerprint !== fingerprint)
@@ -151,6 +172,9 @@ export function AgendaManager({
       staff_id: staff,
       service_id: service,
       starts_at: slot,
+      ...(catalog.pricing_version >= 2
+        ? { expected_price_cents: preview.price_cents }
+        : {}),
       context_versions: {
         staff: preview.staff_version,
         service: preview.service_version,

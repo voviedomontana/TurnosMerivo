@@ -4,6 +4,8 @@ import { rpc, AccessError, accessMessage } from "@/modules/auth/service";
 import { staffRecord, assignmentInput } from "@/modules/staff/schemas";
 import { serviceRecord } from "./schemas";
 export const catalogSchema = z.object({
+  timezone: z.string().default("UTC"),
+  pricing_version: z.number().int().default(1),
   staff: z.array(staffRecord),
   services: z.array(serviceRecord),
   assignments: z.array(assignmentInput.extend({ staff_member_id: z.uuid() })),
