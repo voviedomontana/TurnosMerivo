@@ -63,7 +63,7 @@ detenerse e informar al titular.
    `npm run format:check`, `npm test` (esperado: 473 PASS).
 3. Regresión aislada (Docker, contenedores descartables, no lee `.env`):
    `node scripts/test-s2-security-isolated.mjs --ui`. Resultado de referencia:
-   exit 0, 808 aserciones pgTAP, 76 escenarios, incluidos
+   exit 0, 818 aserciones pgTAP, 76 escenarios, incluidos
    «Staff notices HTTP/E2E PASS», «Attendance HTTP/E2E PASS … start/finish
    service without reason» y «Business reports HTTP/E2E PASS». Debe terminar con 0 contenedores
    `merivo-s2-check-*`.
@@ -179,7 +179,10 @@ Personal (owner con MFA):
 - `/app/{negocio}/avisos` responde 200 y lista los movimientos de los últimos
   30 días (los de la propia persona no aparecen). Abrirla limpia el contador.
 - `GET /api/v1/businesses/{id}/notices/unread-count` 200 con sesión; 401 sin ella.
-- Barber (si ya aceptó su alta): sin Agenda; Avisos sólo de sus turnos.
+- Barber (si ya aceptó su alta): sin Agenda; Avisos sólo de sus turnos. En
+  Horarios puede crear y retirar bloqueos de su propio perfil (no del negocio ni
+  de compañeros); el motivo queda visible sólo para administración. No crear
+  bloqueos reales para probar sin autorización.
 - Asistencia: los botones «Empezar atención» y «Terminar atención» aparecen
   según el estado. No usarlos sobre turnos reales sólo para probar: si hace falta
   probarlos en vivo, pedir autorización y usar un turno real ya atendido.

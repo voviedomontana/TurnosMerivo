@@ -338,6 +338,44 @@ export async function runScheduleBrowser({
       ),
       "1",
     );
+    // Own time block: the barber blocks and frees an hour of their own day.
+    const ownBlock = p.getByRole("form", { name: "Nuevo bloqueo" });
+    await ownBlock.getByLabel("Fecha de inicio", { exact: true }).fill(day);
+    await ownBlock.getByLabel("Hora de inicio", { exact: true }).fill("16:00");
+    await ownBlock.getByLabel("Fecha de fin", { exact: true }).fill(day);
+    await ownBlock.getByLabel("Hora de fin", { exact: true }).fill("17:00");
+    await ownBlock
+      .getByLabel("Motivo privado (sólo lo ve administración)")
+      .fill("Trámite del barbero");
+    await ownBlock
+      .getByRole("button", { name: "Guardar bloqueo", exact: true })
+      .click();
+    await expect(p.getByRole("status")).toContainText("Configuración guardada");
+    const ownRecord = p.locator(".schedule-record", {
+      // 24 h or 12 h depending on the browser's Intl data.
+      hasText: /(16:00|4:00\s*p\.\s*m\.)/,
+    });
+    await expect(ownRecord).toHaveCount(1);
+    // Reasons stay private to administration, also for the barber's own block.
+    await expect(
+      p.getByText("Trámite del barbero", { exact: true }),
+    ).toHaveCount(0);
+    assert.equal(
+      sql(
+        `select count(*) from public.time_blocks where business_id='${b}' and staff_member_id is not null and reason='Trámite del barbero' and deleted_at is null`,
+      ),
+      "1",
+    );
+    await ownRecord
+      .getByRole("button", { name: "Retirar bloqueo", exact: true })
+      .click();
+    await expect(ownRecord).toHaveCount(0);
+    assert.equal(
+      sql(
+        `select count(*) from public.audit_logs where business_id='${b}' and actor_user_id='${users[2].id}' and action in ('schedule.block.save','schedule.block.archive')`,
+      ),
+      "2",
+    );
     assert.equal(
       (
         await api(
@@ -356,7 +394,7 @@ export async function runScheduleBrowser({
     await barber.close();
     assert.equal(errors, 0);
     console.log(
-      "Scheduling UI/HTTP PASS: weekly plan, grid, personal/global precedence, blocks, override, replay/trace, 428/412 draft, barber own edit, global denial, private reasons and mobile.",
+      "Scheduling UI/HTTP PASS: weekly plan, grid, personal/global precedence, blocks, override, replay/trace, 428/412 draft, barber own edit and own block/free, global denial, private reasons and mobile.",
     );
   } catch (error) {
     throw Error(`Scheduling ${checkpoint}: ${error.message.split("\n")[0]}`);

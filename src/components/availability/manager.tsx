@@ -515,7 +515,9 @@ export function ScheduleManager({
                 />
               </label>
               <label>
-                Motivo privado
+                {canManageGlobal
+                  ? "Motivo privado"
+                  : "Motivo privado (sólo lo ve administración)"}
                 <textarea name="reason" maxLength={500} />
               </label>
               {canManageGlobal && (
@@ -626,7 +628,9 @@ export function ScheduleManager({
                 </select>
               </label>
               <label>
-                Motivo privado
+                {canManageGlobal
+                  ? "Motivo privado"
+                  : "Motivo privado (sólo lo ve administración)"}
                 <textarea name="reason" maxLength={500} />
               </label>
               {canManageGlobal && (

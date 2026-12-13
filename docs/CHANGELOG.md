@@ -1,5 +1,12 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Bloqueos propios del barbero
+
+El barber ya podía bloquear y liberar su propio horario; se agregan 10
+aserciones pgTAP y E2E que fijan los límites (sin compañeros, sin negocio
+entero, sin tapar turnos confirmados) y una etiqueta que aclara que el motivo
+sólo lo ve administración. Sin migración nueva.
+
 ## 2026-12-13 — Reportes para administración
 
 Nueva sección Reportes para owner/admin: turnos, facturación estimada, ocupación,

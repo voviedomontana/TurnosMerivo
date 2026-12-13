@@ -274,3 +274,24 @@ de clientes ni de otro negocio; MFA y barber rechazados). Inventarios de RPC y
 de security definer (56) actualizados. E2E a 360px: pestaña, cifras, formulario,
 día y período anterior; barber sin pestaña. Regresión `--ui` exit 0 con 808
 aserciones y 76 escenarios; 473 pruebas unitarias, lint, tipos y formato en PASS.
+
+## Bloqueos propios del barbero (2026-12-13)
+
+Decisión del titular: de los permisos ampliados, sólo «bloquear sus horarios».
+
+- Hallazgo: la capacidad **ya existía** desde la migración de horarios propios
+  (`app.require_schedule_writer`): el barber vinculado y activo puede crear y
+  retirar bloqueos de su propio profesional; los del negocio y los de compañeros
+  siguen reservados a owner/admin. No hizo falta migración ni cambio de permisos.
+- Faltaba cobertura explícita. Nuevas aserciones en `own_schedules.test.sql`
+  (10): bloqueo propio guardado y auditado, horario deja de ser reservable y
+  vuelve al retirarlo, rechazo si cubre un turno confirmado
+  (`APPOINTMENTS_AFFECTED`), compañero `NOT_FOUND`, negocio entero `FORBIDDEN`,
+  bloqueo ajeno no retirable vía el perfil propio. E2E del barber: crea y retira
+  un bloqueo desde Horarios con auditoría.
+- UI: para quien no administra, la etiqueta pasa a «Motivo privado (sólo lo ve
+  administración)», porque el barber no ve motivos ni siquiera de sus propios
+  bloqueos (comportamiento existente que se mantiene).
+
+Regresión `--ui` exit 0 con 818 aserciones pgTAP y 76 escenarios; lint, tipos,
+formato y 473 pruebas unitarias en PASS.
