@@ -148,7 +148,7 @@ select ok(not exists (
   where has_table_privilege('authenticated', 'public.' || t, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
 ), 'session table privileges are read-only across every base table');
 select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname in ('app','api','app_internal') and p.prosecdef), 56::bigint, 'the reviewed capabilities include the read-only production gate, staff notices and business reports');
+ where n.nspname in ('app','api','app_internal') and p.prosecdef), 57::bigint, 'the reviewed capabilities include the read-only production gate, staff notices, business reports and customer history');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname in ('app','api','app_internal') and p.proowner <> 'postgres'::regrole), 'application functions retain their reviewed owner');
 

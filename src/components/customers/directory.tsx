@@ -2,6 +2,7 @@
 import { ifMatchHeaders } from "@/lib/http/if-match";
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { CustomerHistory } from "@/components/customers/history";
 import {
   customerPage,
   customerDetail,
@@ -388,6 +389,13 @@ export function CustomerDirectory({
                 </Button>
               )}
             </form>
+            {selected && (
+              <CustomerHistory
+                key={`${selected.id}:${formEpoch}`}
+                businessId={businessId}
+                customerId={selected.id}
+              />
+            )}
             {selected && (
               <>
                 <Button

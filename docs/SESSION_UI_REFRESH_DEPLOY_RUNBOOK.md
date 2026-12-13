@@ -9,11 +9,12 @@ autorización explícita del titular en el chat de ese agente, en el momento.
 | Dato              | Valor                                                                                                                      |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Rama de trabajo   | `codex/session-ui-refresh` (en GitHub)                                                                                     |
-| Commit a publicar | Punta de la rama: `9d58d79` (UI y avisos) + estados de atención + reportes + runbook                                       |
+| Commit a publicar | Punta de la rama: `9d58d79` (UI y avisos) + estados, reportes, bloqueos, historial + runbook                               |
 | Base              | `f02f4328c19e67594021e659d8fa98e247b2163b` (publicado hoy; fast-forward directo)                                           |
 | Migración 24      | `20261213120000_staff_notices.sql`, SHA-256 `37bb72c57436e131083880bfb3b7d41fd68c03d3b28da53b41fe4174477988fd`             |
 | Migración 25      | `20261213150000_attendance_service_states.sql`, SHA-256 `47941ccbd5d5eec9ef05153260b0cd76d5c3d2010f02a6e1b3b85abfa889d0b0` |
 | Migración 26      | `20261213180000_business_reports.sql`, SHA-256 `89c0272ddf0374ee78b5375e8b42e79a46b71e88ea2fc35baa097400429b2d40`          |
+| Migración 27      | `20261213200000_customer_history.sql`, SHA-256 `67a1fc272226389beb6991b077137a56896b7cfdf983505847bc330bd2dd9100`          |
 | Detalle funcional | `docs/SESSION_UI_REFRESH_REPORT.md`, `docs/SESSION_STAFF_NOTICES_DESIGN.md`                                                |
 
 Contenido: visual del prototipo sólo para Session; reserva guiada; catálogo que
@@ -21,8 +22,9 @@ abre la reserva preseleccionada; panel de promoción activa; autogestión con
 cuenta regresiva y calendario local; barra por rol; vista del día y semanal en
 agenda/asistencia; **avisos dentro de la app** (migración 24) y **estados de
 atención «En curso» y «Completado»** en asistencia (migración 25) y
-**reportes** para owner/admin (migración 26). Las tres migraciones son las únicas
-partes que tocan la base.
+**reportes** para owner/admin (migración 26) e **historial del cliente** en la
+ficha (migración 27). Las cuatro migraciones son las únicas partes que tocan la
+base.
 
 ## 2. Destino de producción (de los informes vigentes)
 
@@ -60,21 +62,21 @@ detenerse e informar al titular.
    contiene `9d58d79` y el commit de estados de atención, y que
    `origin/codex/production-readiness` = `f02f4328` (ancestro directo).
 2. En la rama: `npm ci`, `npm run lint`, `npm run typecheck`,
-   `npm run format:check`, `npm test` (esperado: 473 PASS).
+   `npm run format:check`, `npm test` (esperado: 476 PASS).
 3. Regresión aislada (Docker, contenedores descartables, no lee `.env`):
    `node scripts/test-s2-security-isolated.mjs --ui`. Resultado de referencia:
-   exit 0, 818 aserciones pgTAP, 76 escenarios, incluidos
+   exit 0, 838 aserciones pgTAP, 76 escenarios, incluidos
    «Staff notices HTTP/E2E PASS», «Attendance HTTP/E2E PASS … start/finish
-   service without reason» y «Business reports HTTP/E2E PASS». Debe terminar con 0 contenedores
+   service without reason» «Business reports HTTP/E2E PASS» y «Customer history HTTP/E2E PASS». Debe terminar con 0 contenedores
    `merivo-s2-check-*`.
 4. Build de Netlify en Linux: `npm run test:netlify:build -- --linux` (en Windows
    el empaquetado edge falla por un problema previo, ajeno a este cambio).
 5. Lectura en producción: historial remoto con exactamente las 23 migraciones del
-   repositorio y ninguna `20261213120000`, `20261213150000` ni `20261213180000`; Netlify con builds detenidos y deploy
+   repositorio y ninguna `20261213120000`, `20261213150000`, `20261213180000` ni `20261213200000`; Netlify con builds detenidos y deploy
    publicado `6b1ee2ff…`.
 6. Opcional pero recomendado: probar en un iPhone/Safari real (no se hizo).
 
-## 5. 🔒 Aplicar las migraciones 24, 25 y 26 en Supabase producción
+## 5. 🔒 Aplicar las migraciones 24, 25, 26 y 27 en Supabase producción
 
 Una por vez, en orden, cada una en su transacción y con su hash verificado.
 
@@ -151,6 +153,21 @@ Verificación posterior (sólo lectura):
   app_server ni service_role.
 - Funciones `security definer`: 56.
 
+### 5.4 Migración 27: historial del cliente
+
+- Autorización explícita: fuente `20261213200000_customer_history.sql` con su
+  SHA-256, destino `vdcqybdjsmwapvkoghqj`.
+- Sólo crea la función de lectura `api.customer_history` (security definer,
+  owner/admin con MFA, mismos permisos que la ficha). Sin tablas ni cambios de
+  datos.
+
+Verificación posterior (sólo lectura):
+
+- Historial: 27 migraciones; las 26 anteriores intactas.
+- `api.customer_history(uuid, uuid, integer, timestamptz, uuid)` ejecutable sólo
+  por `authenticated`.
+- Funciones `security definer`: 57.
+
 ## 6. 🔒 Publicar el código
 
 1. Adelantar la rama de producción sin forzar:
@@ -190,6 +207,9 @@ Personal (owner con MFA):
   período y abrir un día funciona. Los totales deben coincidir con la agenda del
   mismo período. El barber no ve la pestaña y la URL le da 404.
 - `GET /api/v1/businesses/{id}/reports?days=7` 200 con sesión owner; 401 sin ella.
+- Clientes → «Abrir ficha» muestra «Historial» con visitas, ausencias, gasto
+  estimado y turnos; «Ver turnos anteriores» pagina. Sólo lectura: no editar ni
+  archivar fichas reales para probar.
 - Logs de funciones sin errores 5xx nuevos.
 
 ## 8. Reversión
@@ -198,7 +218,7 @@ Personal (owner con MFA):
   `f02f4328`) desde Netlify. Es instantáneo y no toca datos. Opcionalmente
   devolver `codex/production-readiness` a `f02f4328` con un push normal sólo si
   el titular lo autoriza (sería un retroceso de rama: requiere su aprobación).
-- **Base:** las migraciones 24, 25 y 26 pueden quedar; la versión anterior no las usa.
+- **Base:** las migraciones 24 a 27 pueden quedar; la versión anterior no las usa.
   Si hubiera que retirarlas, crear una migración correctiva nueva (nunca editar ni
   borrar las aplicadas) y aplicarla con la misma autorización y verificación.
 - **Cuidado con la 25:** si se vuelve al frontend anterior **después** de que el

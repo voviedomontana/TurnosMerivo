@@ -295,3 +295,28 @@ Decisión del titular: de los permisos ampliados, sólo «bloquear sus horarios�
 
 Regresión `--ui` exit 0 con 818 aserciones pgTAP y 76 escenarios; lint, tipos,
 formato y 473 pruebas unitarias en PASS.
+
+## Historial del cliente (2026-12-13)
+
+Cuarta función de la lista, aprobada por el titular.
+
+- La ficha de cliente (owner/admin, como hasta ahora) suma una sección
+  **Historial**: visitas, ausencias, cancelaciones, gasto estimado, última visita,
+  cliente desde, servicio y profesional habituales, próximo turno, y la lista de
+  turnos con fecha, servicio, profesional, precio fijado y estado de asistencia
+  (o «Próximo» / «Cancelado»), paginada de 20 en 20.
+- Reglas: «Visitas» son turnos pasados confirmados sin ausencia; el gasto usa el
+  precio congelado de cada turno (no es un registro de cobros). Una observación
+  de asistencia registrada para un horario anterior a una reprogramación no se
+  aplica. Las fichas archivadas conservan su historial.
+- Migración 27 `20261213200000_customer_history.sql`: sólo lectura,
+  `api.customer_history` con `require_member(manage)` y cursor keyset. No devuelve
+  contactos, notas, motivos ni reseñas. API
+  `GET /api/v1/businesses/{id}/customers/{customerId}/history?limit&cursor`; el
+  resto de acciones de la ficha sigue siendo sólo POST (GET → 405).
+
+Pruebas: `customer_history.test.sql` (20 aserciones), inventarios de RPC y de
+security definer (57), 3 pruebas unitarias y E2E (API con 23 turnos y paginado
+sin repetidos; ficha a 360px con «Ver turnos anteriores» y cambio de cliente).
+Regresión `--ui` exit 0 con 838 aserciones y 76 escenarios; 476 pruebas
+unitarias, lint, tipos y formato en PASS.

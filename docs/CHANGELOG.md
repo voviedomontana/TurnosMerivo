@@ -1,5 +1,13 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Historial del cliente
+
+La ficha de cliente muestra historial de turnos y resumen (visitas, ausencias,
+cancelaciones, gasto estimado con precio congelado, hábitos y próximo turno),
+sólo para owner/admin. Migración 27 de lectura (`api.customer_history`), 20
+aserciones pgTAP y E2E a 360px. Runbook actualizado. Sin despliegue ni
+migración remota.
+
 ## 2026-12-13 — Bloqueos propios del barbero
 
 El barber ya podía bloquear y liberar su propio horario; se agregan 10

@@ -2708,3 +2708,38 @@ h2 {
     font-size: 18px;
   }
 }
+/* Customer history inside the record. */
+.customer-history {
+  margin: 24px 0 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.customer-history .day-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.customer-history .day-stats dd {
+  font-size: 18px;
+}
+.customer-history-facts {
+  margin: 12px 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.customer-history-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.customer-history-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.customer-history-list .manage-chip {
+  justify-self: start;
+}
