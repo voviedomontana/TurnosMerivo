@@ -19,6 +19,7 @@ import { runCatalogBrowser } from "./catalog-browser.mjs";
 import { runServicePromotionBrowser } from "./service-promotion-browser.mjs";
 import { runCustomerBrowser } from "./customer-browser.mjs";
 import { runAttendanceBrowser } from "./attendance-browser.mjs";
+import { runStaffNoticesBrowser } from "./staff-notices-browser.mjs";
 import { runPrivateReviewBrowser } from "./private-review-browser.mjs";
 import { runScheduleBrowser } from "./schedule-browser.mjs";
 import { runPublicCatalogBrowser } from "./public-catalog-browser.mjs";
@@ -453,6 +454,8 @@ export async function runAm0405Browser({
       await runAppointmentBrowser({ browser, origin, jar, users, sql });
       checkpoint = "attendance browser and HTTP";
       await runAttendanceBrowser({ browser, origin, jar, users, sql });
+      checkpoint = "staff notices browser and HTTP";
+      await runStaffNoticesBrowser({ browser, origin, jar, users, sql });
     }
     checkpoint = "service promotion browser and HTTP";
     await runServicePromotionBrowser({ browser, origin, sql, users, jar });

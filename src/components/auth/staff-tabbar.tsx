@@ -1,0 +1,147 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bell,
+  CalendarDays,
+  ClipboardCheck,
+  Clock,
+  Home,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { unreadNotices } from "@/modules/notices/schemas";
+import { NOTICES_READ_EVENT } from "@/components/notices/events";
+
+const ICONS: Record<string, LucideIcon> = {
+  home: Home,
+  agenda: CalendarDays,
+  attendance: ClipboardCheck,
+  schedule: Clock,
+  customers: Users,
+  notices: Bell,
+};
+const POLL_MS = 60_000;
+
+export type StaffTab = { href: string; label: string; icon: string };
+
+// Navigation only: every destination keeps its own server-side authorization.
+// The unread badge polls a count while the page is visible; nothing is sent
+// outside the app and no realtime channel is opened.
+export function StaffTabbar({
+  tabs,
+  noticesUrl,
+}: {
+  tabs: StaffTab[];
+  noticesUrl?: string;
+}) {
+  const pathname = usePathname();
+  const [unread, setUnread] = useState(0);
+  const [toast, setToast] = useState("");
+  const last = useRef<string | null | undefined>(undefined);
+  const noticesTab = tabs.find((t) => t.icon === "notices");
+
+  useEffect(() => {
+    if (!noticesUrl) return;
+    let stopped = false;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch(`${noticesUrl}/unread-count`, { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((value: unknown) => {
+          if (stopped || value === null) return;
+          const parsed = unreadNotices.safeParse(value);
+          if (!parsed.success) return;
+          const { unread: count, latest_at } = parsed.data;
+          // A newer unread notice than the one seen in the previous check.
+          if (
+            last.current !== undefined &&
+            count > 0 &&
+            latest_at &&
+            latest_at !== last.current
+          )
+            setToast(
+              count === 1
+                ? "Tenés un aviso nuevo de la agenda."
+                : `Tenés ${count >= 100 ? "más de 99" : count} avisos sin leer.`,
+            );
+          last.current = latest_at;
+          setUnread(count);
+        })
+        .catch(() => undefined);
+    };
+    const reset = () => {
+      setUnread(0);
+      setToast("");
+      check();
+    };
+    check();
+    const timer = window.setInterval(check, POLL_MS);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener(NOTICES_READ_EVENT, reset);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener(NOTICES_READ_EVENT, reset);
+    };
+  }, [noticesUrl]);
+
+  const active = tabs.reduce<StaffTab | null>(
+    (best, tab) =>
+      (pathname === tab.href || pathname.startsWith(`${tab.href}/`)) &&
+      (!best || tab.href.length > best.href.length)
+        ? tab
+        : best,
+    null,
+  );
+  const onNotices = active?.icon === "notices";
+  const badge = unread >= 100 ? "99+" : String(unread);
+  return (
+    <>
+      <nav className="staff-tabbar" aria-label="Secciones del negocio">
+        {tabs.map((tab) => {
+          const Icon = ICONS[tab.icon] ?? Home;
+          const count = tab.icon === "notices" && unread > 0 && !onNotices;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              aria-current={active === tab ? "page" : undefined}
+            >
+              <span className="staff-tab-icon">
+                <Icon aria-hidden="true" />
+                {count && (
+                  <span className="staff-tab-badge" aria-hidden="true">
+                    {badge}
+                  </span>
+                )}
+              </span>
+              <span>{tab.label}</span>
+              {count && <span className="sr-only">, {badge} sin leer</span>}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="staff-toast-region" aria-live="polite">
+        {toast && !onNotices && noticesTab && (
+          <div className="staff-toast">
+            <Bell aria-hidden="true" />
+            <p>{toast}</p>
+            <Link href={noticesTab.href} onClick={() => setToast("")}>
+              Ver avisos
+            </Link>
+            <button
+              type="button"
+              aria-label="Cerrar aviso"
+              onClick={() => setToast("")}
+            >
+              ×
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}

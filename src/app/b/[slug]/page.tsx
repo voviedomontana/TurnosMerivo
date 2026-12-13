@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
-import { ServicePrice } from "@/components/catalog/service-price";
 import { PricingBoundary } from "@/components/catalog/pricing-boundary";
 import { businessBrandForSlug } from "@/modules/businesses/branding";
-import { PublicReserve } from "@/components/public-booking/reserve";
+import { PublicBookingArea } from "@/components/public-booking/booking-area";
+import { PublicPromotion } from "@/components/public-booking/promotion";
 import { publicConfig, runtimeGate } from "@/modules/public-booking/config";
 import { publicQuery } from "@/modules/public-booking/repository";
 import { readPublicCatalog } from "@/modules/businesses/public-catalog-repository";
@@ -93,6 +93,16 @@ export default async function PublicCatalogPage({
               {catalog.business.phone && (
                 <p>Contacto del negocio: {catalog.business.phone}</p>
               )}
+              {publicEnabled && catalog.professionals.length > 0 && (
+                <div className="public-hero-actions">
+                  <a className="booking-primary-link" href="#reservar">
+                    Reservar turno
+                  </a>
+                  <a className="text-link" href="#equipo">
+                    Ver barberos y servicios
+                  </a>
+                </div>
+              )}
             </section>
             {!publicEnabled && (
               <aside className="access-note">
@@ -100,37 +110,12 @@ export default async function PublicCatalogPage({
                 <p>Por ahora, coordiná tu turno directamente con el negocio.</p>
               </aside>
             )}
-            {publicEnabled && (
-              <PublicReserve catalog={catalog} notice={privacyNotice} />
-            )}
-            <section
-              aria-label="Profesionales y servicios disponibles"
-              className="business-grid"
-            >
-              {catalog.professionals.map((p) => (
-                <article key={p.id} className="product-card">
-                  <p className="product-eyebrow">PROFESIONAL</p>
-                  <h2>{p.display_name}</h2>
-                  {p.bio && <p>{p.bio}</p>}
-                  <ul className="public-service-list">
-                    {p.services.map((s) => (
-                      <li key={s.id}>
-                        <div>
-                          <h3>{s.name}</h3>
-                          {s.description && <p>{s.description}</p>}
-                          <p>{s.duration_minutes} min</p>
-                        </div>
-                        <ServicePrice
-                          price={s.price_cents}
-                          pricing={s.pricing}
-                          timezone={catalog.business.timezone}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </section>
+            <PublicPromotion catalog={catalog} />
+            <PublicBookingArea
+              catalog={catalog}
+              notice={privacyNotice}
+              enabled={publicEnabled}
+            />
             {!catalog.professionals.length && (
               <section className="product-card">
                 <h2>El catálogo se está preparando</h2>

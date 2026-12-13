@@ -52,19 +52,14 @@ export async function runServicePromotionBrowser({
     await customer
       .getByRole("button", { name: "Comenzar reserva de prueba", exact: true })
       .click();
+    // Guided flow: barber and service, then the week loads automatically.
+    await customer.locator(`input[name="staff"][value="${f.staff}"]`).check();
     await customer
-      .getByLabel("Profesional público", { exact: true })
-      .selectOption(f.staff);
-    await customer
-      .getByLabel("Servicio público", { exact: true })
-      .selectOption(f.service);
+      .locator(`input[name="service"][value="${f.service}"]`)
+      .check();
     await customer.getByLabel("Fecha pública", { exact: true }).fill(f.day);
-    await customer
-      .getByRole("button", { name: "Consultar horarios libres", exact: true })
-      .click();
-    await expect(
-      customer.getByLabel("Horario público", { exact: true }),
-    ).toBeVisible();
+    // Any free slot: earlier checkpoints may already have booked 09:00.
+    await expect(customer.locator(".slot-chip").first()).toBeVisible();
   }
   try {
     sql("update app.public_booking_runtime set disposable=true;");
@@ -176,9 +171,10 @@ export async function runServicePromotionBrowser({
     await expect(
       customer.locator(".service-price strong").first(),
     ).toContainText("22.500");
+    await customer.getByRole("radio", { name: "09:00", exact: true }).check();
     await customer
-      .getByLabel("Horario público", { exact: true })
-      .selectOption({ label: "09:00" });
+      .getByRole("button", { name: "Continuar", exact: true })
+      .click();
     await customer
       .getByLabel("Nombre", { exact: true })
       .fill("Cliente ficticio promoción");
@@ -282,9 +278,7 @@ export async function runServicePromotionBrowser({
         { exact: true },
       ),
     ).toBeVisible({ timeout: 20000 });
-    await expect(
-      customer.getByLabel("Horario público", { exact: true }),
-    ).toHaveCount(0);
+    await expect(customer.locator('input[name="slot"]')).toHaveCount(0);
     await expect(
       customer.getByText("Promoción vencida. Precio habitual vigente.", {
         exact: true,

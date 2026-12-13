@@ -1,6 +1,24 @@
 import type { Metadata } from "next";
+import { Inter, Lora } from "next/font/google";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import "./globals.css";
+
+// Self-hosted at build time; only the Session business theme references them,
+// so other tenants and the platform keep their own typography.
+const sessionSans = Inter({
+  subsets: ["latin"],
+  variable: "--font-session-sans",
+  display: "swap",
+  preload: false,
+});
+const sessionSerif = Lora({
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400"],
+  variable: "--font-session-serif",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   icons: { icon: "/brand/merivo-logo.png", apple: "/brand/merivo-logo.png" },
@@ -14,7 +32,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   getSupabaseConfig();
   return (
-    <html lang="es-AR">
+    <html
+      lang="es-AR"
+      className={`${sessionSans.variable} ${sessionSerif.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

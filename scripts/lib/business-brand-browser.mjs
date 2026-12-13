@@ -98,6 +98,15 @@ export async function runBusinessBrandBrowser({
         path: path.resolve(`test-results/session-admin-${viewport.width}.png`),
         fullPage: true,
       });
+      const ownerTabs = page.getByRole("navigation", {
+        name: "Secciones del negocio",
+      });
+      await expect(
+        ownerTabs.getByRole("link", { name: "Agenda", exact: true }),
+      ).toBeVisible();
+      await expect(
+        ownerTabs.getByRole("link", { name: "Inicio", exact: true }),
+      ).toHaveAttribute("aria-current", "page");
       await page.goto(`${origin}/app/${themed}/servicios`);
       const colors = await page
         .getByRole("button", { name: "Crear servicio", exact: true })
@@ -223,6 +232,19 @@ export async function runBusinessBrandBrowser({
         name: "Crear profesional",
         exact: true,
       }),
+    ).toHaveCount(0);
+    // Section navigation follows the role: no agenda or customers for barbers.
+    const barberTabs = barberPage.getByRole("navigation", {
+      name: "Secciones del negocio",
+    });
+    await expect(
+      barberTabs.getByRole("link", { name: "Asistencia", exact: true }),
+    ).toBeVisible();
+    await expect(
+      barberTabs.getByRole("link", { name: "Agenda", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      barberTabs.getByRole("link", { name: "Clientes", exact: true }),
     ).toHaveCount(0);
     await barberPage.goto(`${origin}/app/${control}/profesionales`);
     assert.ok(

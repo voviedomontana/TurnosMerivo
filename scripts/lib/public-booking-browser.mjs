@@ -11,6 +11,7 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
     }),
     page = await context.newPage();
   let errors = 0,
+    captured = false,
     checkpoint = "disabled gate";
   page.on("pageerror", () => errors++);
   const endpoint = (fixture) => `${origin}/api/v1/public/${fixture.slug}`;
@@ -27,19 +28,28 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
     await page
       .getByRole("button", { name: "Comenzar reserva de prueba", exact: true })
       .click();
+    // Guided flow: barber, service, day/time (auto-loaded) and then details.
+    await page.locator(`input[name="staff"][value="${fixture.staff}"]`).check();
     await page
-      .getByLabel("Profesional público", { exact: true })
-      .selectOption(fixture.staff);
-    await page
-      .getByLabel("Servicio público", { exact: true })
-      .selectOption(fixture.service);
+      .locator(`input[name="service"][value="${fixture.service}"]`)
+      .check();
     await page.getByLabel("Fecha pública", { exact: true }).fill(fixture.day);
-    await page
-      .getByRole("button", { name: "Consultar horarios libres", exact: true })
-      .click();
-    await page
-      .getByLabel("Horario público", { exact: true })
-      .selectOption({ label: "09:00" });
+    await page.getByRole("radio", { name: "09:00", exact: true }).check();
+    if (!captured) {
+      mkdirSync("test-results", { recursive: true });
+      await page.screenshot({
+        path: path.resolve("test-results/public-booking-step3-desktop.png"),
+        fullPage: true,
+      });
+    }
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    if (!captured) {
+      await page.screenshot({
+        path: path.resolve("test-results/public-booking-step4-desktop.png"),
+        fullPage: true,
+      });
+      captured = true;
+    }
     await page
       .getByLabel("Nombre", { exact: true })
       .fill("Cliente ficticio público");
@@ -186,8 +196,9 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
       .getByRole("button", { name: "Buscar nuevo horario", exact: true })
       .click();
     await page
-      .getByLabel("Nuevo horario público", { exact: true })
-      .selectOption({ label: "11:00" });
+      .getByRole("group", { name: "Nuevo horario público", exact: true })
+      .getByRole("radio", { name: "11:00", exact: true })
+      .check();
     await page
       .getByRole("button", { name: "Confirmar cambio de horario", exact: true })
       .click();
@@ -282,6 +293,76 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
       ),
       "1",
     );
+    checkpoint = "guided booking at 360px";
+    {
+      const narrowFixture = publicBookingFixture(sql, users[0].id),
+        narrow = await browser.newContext({
+          viewport: { width: 360, height: 780 },
+          isMobile: true,
+          hasTouch: true,
+        }),
+        phone = await narrow.newPage();
+      phone.on("pageerror", () => errors++);
+      const noHorizontalScroll = async () =>
+        assert.ok(
+          await phone.evaluate(
+            () =>
+              document.documentElement.scrollWidth <=
+              document.documentElement.clientWidth,
+          ),
+          "Horizontal scroll at 360px",
+        );
+      await phone.goto(`${origin}/b/${narrowFixture.slug}`);
+      await noHorizontalScroll();
+      await phone.screenshot({
+        path: path.resolve("test-results/public-home-mobile.png"),
+        fullPage: true,
+      });
+      // A service in the team catalog opens the guided booking preselected.
+      await phone
+        .getByRole("button", {
+          name: "Reservar Corte público de prueba con Profesional público de prueba",
+          exact: true,
+        })
+        .click();
+      await expect(
+        phone.locator(`input[name="staff"][value="${narrowFixture.staff}"]`),
+      ).toBeChecked();
+      await expect(
+        phone.locator(
+          `input[name="service"][value="${narrowFixture.service}"]`,
+        ),
+      ).toBeChecked();
+      await expect(
+        phone.getByRole("button", { name: /Día y hora/ }),
+      ).toHaveAttribute("aria-current", "step");
+      await phone
+        .getByLabel("Fecha pública", { exact: true })
+        .fill(narrowFixture.day);
+      const slot = phone.getByRole("radio", { name: "09:00", exact: true });
+      await expect(slot).toBeVisible();
+      await noHorizontalScroll();
+      // Touch targets of the guided flow keep at least 44px of height.
+      for (const selector of [".day-chip", ".slot-chip", ".icon-button"]) {
+        const box = await phone.locator(selector).first().boundingBox();
+        assert.ok(box && box.height >= 44, `${selector} below 44px`);
+      }
+      await phone.screenshot({
+        path: path.resolve("test-results/public-booking-step3-mobile.png"),
+        fullPage: true,
+      });
+      await slot.check();
+      await phone
+        .getByRole("button", { name: "Continuar", exact: true })
+        .click();
+      await expect(phone.getByLabel("Nombre", { exact: true })).toBeVisible();
+      await noHorizontalScroll();
+      await phone.screenshot({
+        path: path.resolve("test-results/public-booking-step4-mobile.png"),
+        fullPage: true,
+      });
+      await narrow.close();
+    }
     checkpoint = "persistent shared quota and origin";
     const quotaFixture = publicBookingFixture(sql, users[0].id),
       other = await browser.newContext();

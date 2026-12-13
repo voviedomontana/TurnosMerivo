@@ -1,8 +1,15 @@
 "use client";
 import { ifMatchHeaders } from "@/lib/http/if-match";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { DayStats, NowMarker, WeekBars } from "./day-view";
+import {
+  countByDate,
+  listingDates,
+  nextItem,
+  nowMarkerIndex,
+} from "./day-view-helpers";
 import type { Catalog } from "@/modules/services/catalog";
 import { customerPage, type CustomerPage } from "@/modules/customers/schemas";
 import {
@@ -121,15 +128,16 @@ export function AgendaManager({
       setBusy(false);
     }
   }
-  async function refresh(nextFrom = from, cursor?: string) {
+  async function refresh(nextFrom = from, cursor?: string, nextDays = days) {
     const params = new URLSearchParams({
       from: nextFrom,
-      days,
+      days: nextDays,
       ...(filterStaff ? { staff_id: filterStaff } : {}),
       ...(cursor ? { cursor } : {}),
     });
     setPage(appointmentPage.parse(await call(`/appointments?${params}`)));
     setFrom(nextFrom);
+    setDays(nextDays);
   }
   async function open(id: string) {
     setDetail(appointmentDetail.parse(await call(`/appointments/${id}`)));
@@ -248,6 +256,25 @@ export function AgendaManager({
       hour: "2-digit",
       minute: "2-digit",
     }).format(new Date(instant));
+  const hourOnly = (instant: string) =>
+    new Intl.DateTimeFormat("es-AR", {
+      timeZone: page.timezone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(instant));
+  const confirmedRows = page.data.filter((a) => a.status === "confirmed");
+  const marker = nowMarkerIndex(
+    page.data,
+    page.now,
+    page.from,
+    page.days,
+    page.timezone,
+  );
+  const upcoming =
+    marker === null
+      ? null
+      : nextItem(page.data, page.now, (a) => a.status === "confirmed");
   const future =
     detail?.status === "confirmed" &&
     Date.parse(detail.starts_at) > Date.parse(detail.now);
@@ -348,34 +375,99 @@ export function AgendaManager({
             Consultar agenda
           </Button>
         </form>
+        {page.days === 1 ? (
+          <DayStats
+            items={[
+              {
+                label: "Turnos confirmados",
+                value: String(confirmedRows.length),
+              },
+              {
+                label: "Por atender",
+                value: String(
+                  confirmedRows.filter(
+                    (a) => Date.parse(a.starts_at) > Date.parse(page.now),
+                  ).length,
+                ),
+              },
+              {
+                label: "Valor de los confirmados",
+                value: money(
+                  confirmedRows.reduce((sum, a) => sum + a.price_cents, 0),
+                ),
+              },
+            ]}
+            note={
+              page.page.has_more
+                ? "Resumen de los turnos cargados en esta página."
+                : undefined
+            }
+          />
+        ) : (
+          <WeekBars
+            label="Ocupación por día"
+            disabled={busy}
+            counts={countByDate(
+              page.data,
+              listingDates(page.from, page.days),
+              page.timezone,
+              (a) => a.status === "confirmed",
+            )}
+            onPick={(date) => void run(() => refresh(date, undefined, "1"))}
+          />
+        )}
+        {upcoming && (
+          <section className="next-up" aria-label="Siguiente cliente">
+            <p className="next-up-kicker">Siguiente cliente</p>
+            <p className="next-up-time">{hourOnly(upcoming.starts_at)}</p>
+            <p className="next-up-name">{upcoming.customer_name}</p>
+            <p>
+              {upcoming.service_name} · {upcoming.staff_name}
+            </p>
+            <Button
+              disabled={busy}
+              onClick={() => void run(() => open(upcoming.id))}
+            >
+              Abrir siguiente turno
+            </Button>
+          </section>
+        )}
         <div className="agenda-list">
-          {page.data.map((a) => (
-            <article className="agenda-entry" key={a.id}>
-              <div>
-                <strong>
-                  {time(a.starts_at)} · {a.staff_name}
-                </strong>
-                <h3>{a.customer_name}</h3>
-                <p>
-                  {a.service_name} · {money(a.price_cents)}
-                </p>
-                <p>
-                  {a.status === "cancelled"
-                    ? "Cancelado"
-                    : Date.parse(a.starts_at) <= Date.parse(page.now)
-                      ? "Horario transcurrido · atención no registrada"
-                      : "Confirmado"}
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() => void run(() => open(a.id))}
+          {page.data.map((a, index) => (
+            <Fragment key={a.id}>
+              {marker === index && <NowMarker label={hourOnly(page.now)} />}
+              <article
+                className={`agenda-entry${a.status === "cancelled" ? " agenda-entry-cancelled" : ""}`}
               >
-                Ver turno
-              </Button>
-            </article>
+                <div>
+                  <strong>
+                    {time(a.starts_at)} · {a.staff_name}
+                  </strong>
+                  <h3>{a.customer_name}</h3>
+                  <p>
+                    {a.service_name} · {money(a.price_cents)}
+                  </p>
+                  <p>
+                    {a.status === "cancelled"
+                      ? "Cancelado"
+                      : Date.parse(a.starts_at) <= Date.parse(page.now)
+                        ? "Horario transcurrido · atención no registrada"
+                        : "Confirmado"}
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void run(() => open(a.id))}
+                >
+                  Ver turno
+                </Button>
+              </article>
+            </Fragment>
           ))}
+          {marker !== null &&
+            marker === page.data.length &&
+            page.data.length > 0 && <NowMarker label={hourOnly(page.now)} />}
         </div>
         {!page.data.length && <p>No hay turnos en este período.</p>}
         {page.page.has_more && (

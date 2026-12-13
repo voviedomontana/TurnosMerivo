@@ -8,11 +8,14 @@ export function AccessShell({
   signedIn = false,
   brand,
   homeHref = "/",
+  sectionNav,
 }: {
   children: React.ReactNode;
   signedIn?: boolean;
   brand?: BusinessBrand;
   homeHref?: string;
+  /** Optional per-role section navigation for business pages. */
+  sectionNav?: React.ReactNode;
 }) {
   return (
     <div className="product-shell" data-business-brand={brand?.key}>
@@ -34,7 +37,11 @@ export function AccessShell({
           )}
         </nav>
       </header>
-      <main className="product-main" id="contenido">
+      {sectionNav}
+      <main
+        className={`product-main${sectionNav ? " has-staff-tabbar" : ""}`}
+        id="contenido"
+      >
         {children}
       </main>
       <footer className="product-footer">

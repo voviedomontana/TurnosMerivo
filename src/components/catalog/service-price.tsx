@@ -4,10 +4,13 @@ export function ServicePrice({
   price,
   pricing,
   timezone,
+  compact = false,
 }: {
   price: number;
   pricing?: ServicePricing;
   timezone: string;
+  /** Omits promotion explanations where a fuller price is shown nearby. */
+  compact?: boolean;
 }) {
   const money = (cents: number) =>
     new Intl.NumberFormat("es-AR", {
@@ -29,20 +32,20 @@ export function ServicePrice({
         </span>
       )}
       <strong>{money(pricing?.price_cents ?? price)}</strong>
-      {pricing?.promotion_state === "scheduled" && (
+      {!compact && pricing?.promotion_state === "scheduled" && (
         <p className="field-hint">
           Promoción programada: {money(pricing.promotion_price_cents!)} ·{" "}
           {date(pricing.promotion_starts_at!)} a{" "}
           {date(pricing.promotion_ends_at!)} ({timezone}). Aplica al confirmar.
         </p>
       )}
-      {active && (
+      {!compact && active && (
         <p className="field-hint">
           Confirmá antes del {date(pricing.promotion_ends_at!)} ({timezone}).
           Conservás el precio reservado.
         </p>
       )}
-      {pricing?.promotion_state === "expired" && (
+      {!compact && pricing?.promotion_state === "expired" && (
         <p className="field-hint">
           Promoción vencida. Precio habitual vigente.
         </p>

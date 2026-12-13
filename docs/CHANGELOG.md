@@ -1,5 +1,43 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Avisos dentro de la app para el personal
+
+Nueva sección «Avisos» con contador y aviso en pantalla para turnos nuevos,
+reprogramados y cancelados de los últimos 30 días. Owner/admin ven el negocio;
+barber sólo sus turnos. Sin contactos, notas, motivos ni precios; sin mensajes
+externos. Migración nueva `20261213120000_staff_notices.sql` (sin aplicar en
+producción). Decisiones del titular: sin WhatsApp y siempre con barbero elegido.
+
+## 2026-12-13 — Session lote 3: vistas del personal
+
+Barra de secciones según rol, vista del día en agenda y asistencia (contadores,
+siguiente cliente, marcador «Ahora») y ocupación semanal. Sólo interfaz sobre
+datos y permisos vigentes: sin cambios de API, migraciones, commit, push o deploy.
+
+## 2026-12-13 — Session lote 2: inicio tipo app y autogestión
+
+Catálogo público con botones que abren la reserva guiada preseleccionada, panel
+de promoción sólo cuando el catálogo informa una activa, y autogestión rediseñada
+con cuenta regresiva y archivo de calendario local sin datos de acceso. Sólo
+interfaz: sin cambios de API, migraciones, commit, push o deploy.
+
+## 2026-12-13 — Visual del prototipo en Session y relevamiento
+
+Tema Session alineado con el prototipo interactivo (paleta, Inter/Lora autoalojadas,
+formas y etiquetas), limitado al perfil Session. Nuevo relevamiento
+SESSION_PROTOTYPE_GAP_ANALYSIS.md que clasifica cada función del prototipo en
+existente, sólo interfaz, backend con aprobación o contraria a reglas vigentes.
+Sin cambios funcionales, migraciones, commit, push o deploy.
+
+## 2026-12-13 — Renovación UX/UI de Session, lote 1 (reserva pública guiada)
+
+Rama local codex/session-ui-refresh. Reserva pública en cuatro pasos (barbero,
+servicio, día y hora con semana de disponibilidad real, datos) con resumen
+persistente y conflictos que recargan horarios. Mismos endpoints y contratos;
+la semana usa days=7, ya admitido por API y motor. Sin migraciones, cambios de
+reglas, dependencias, cuentas, gates, commit, push o deploy. Scripts de navegador
+actualizados a los nuevos selectores. Informe: SESSION_UI_REFRESH_REPORT.md.
+
 ## 2026-12-11 — Continuación de la activación real de Session
 
 Pedido explícito de completar producción en los planes gratuitos. Se retoma el
