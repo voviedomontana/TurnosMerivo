@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { Users, ShieldCheck, Scissors, ClipboardList } from "lucide-react";
+import {
+  BarChart3,
+  Users,
+  ShieldCheck,
+  Scissors,
+  ClipboardList,
+} from "lucide-react";
 import { requireBusinessPage } from "@/modules/auth/page-session";
 import { can } from "@/modules/auth/permissions";
 export default async function BusinessPage({
@@ -74,6 +80,17 @@ export default async function BusinessPage({
           <p>Jornadas y vista previa informativa de horarios posibles.</p>
           <span className="tile-action">Ver horarios →</span>
         </Link>
+        {manage && (
+          <Link
+            href={`/app/${businessId}/reportes`}
+            className="product-card business-tile"
+          >
+            <BarChart3 aria-hidden />
+            <h2>Reportes</h2>
+            <p>Turnos, facturación estimada, ocupación y ausencias.</p>
+            <span className="tile-action">Ver reportes →</span>
+          </Link>
+        )}
         {manage && (
           <Link
             href={`/app/${businessId}/clientes`}

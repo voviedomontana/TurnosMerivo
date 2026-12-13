@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  BarChart3,
   Bell,
   CalendarDays,
   ClipboardCheck,
@@ -21,6 +22,7 @@ const ICONS: Record<string, LucideIcon> = {
   schedule: Clock,
   customers: Users,
   notices: Bell,
+  reports: BarChart3,
 };
 const POLL_MS = 60_000;
 

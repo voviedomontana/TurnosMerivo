@@ -2600,3 +2600,111 @@ h2 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Business report. */
+.report-filter {
+  margin-bottom: 12px;
+}
+.report-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+.report-nav p {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+.report-nav a {
+  white-space: nowrap;
+}
+.report h2 {
+  margin-top: 28px;
+}
+.report-days {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.report-days a {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) 2rem 7rem;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.report-days a:hover,
+.report-days a:focus-visible {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.report-day-track {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  overflow: hidden;
+}
+.report-day-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.report-day-count,
+.report-day-money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.report-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.report-table th,
+.report-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.report-table th:first-child {
+  text-align: left;
+  white-space: normal;
+}
+.report-table thead th {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+@media (max-width: 520px) {
+  .report-days a {
+    grid-template-columns: 3.75rem minmax(0, 1fr) 1.5rem;
+  }
+  .report-day-money {
+    display: none;
+  }
+}
+.report .day-stats {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.report-table-wrap:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .report .day-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report .day-stats dd {
+    font-size: 18px;
+  }
+}

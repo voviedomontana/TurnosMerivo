@@ -246,6 +246,9 @@ export async function runBusinessBrandBrowser({
     await expect(
       barberTabs.getByRole("link", { name: "Clientes", exact: true }),
     ).toHaveCount(0);
+    await expect(
+      barberTabs.getByRole("link", { name: "Reportes", exact: true }),
+    ).toHaveCount(0);
     await barberPage.goto(`${origin}/app/${control}/profesionales`);
     assert.ok(
       !(await barberPage.locator("body").innerText()).includes(

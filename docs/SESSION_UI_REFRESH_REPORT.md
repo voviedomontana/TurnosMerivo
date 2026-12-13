@@ -242,3 +242,35 @@ reserva y ocupación intactas). La prueba original de asistencia sigue en PASS s
 cambios. Regresión `--ui`: exit 0, 789 aserciones pgTAP, 76 escenarios; E2E de
 asistencia con inicio y fin de atención en el navegador. Lint, tipos, formato y
 469 pruebas unitarias en PASS.
+
+## Reportes para administración (2026-12-13)
+
+Segunda función de la lista pendiente, aprobada por el titular.
+
+- Nueva sección **Reportes** (`/app/{negocio}/reportes`), pestaña y tarjeta de
+  inicio sólo para owner/admin. El barber no la ve; la URL le devuelve 404 y la
+  API 403.
+- Período de 1, 7 o 31 días con navegación anterior/siguiente; página renderizada
+  en servidor con formulario GET (funciona sin JavaScript).
+- Indicadores: turnos confirmados, facturación estimada, ocupación, completados,
+  ausencias, cancelados y reservas online. Detalle por día (barra con enlace al
+  día), por profesional (turnos, completados, ausencias, facturación,
+  ocupación) y servicios más pedidos.
+- Reglas: la facturación suma el precio congelado de cada turno confirmado sin
+  ausencias (no es un registro de cobros). La ocupación compara minutos reservados
+  con el horario laboral del día (excepción cerrada → excepción propia →
+  excepción del negocio → plan semanal vigente) menos bloqueos, con la misma
+  precedencia que las reglas de reserva. «Reservas online» cuenta turnos cuyo
+  alta vino de la reserva pública.
+- Migración 26 `20261213180000_business_reports.sql`: sólo lectura,
+  `api.business_report` (security definer, `require_member(manage)`, MFA) y helper
+  privado `app.staff_available_minutes`. Sin tablas nuevas ni datos de clientes en
+  la respuesta. API `GET /api/v1/businesses/{id}/reports?from&days` con
+  `Cache-Control: private, no-store` y errores problem+json.
+
+Pruebas: `business_reports.test.sql` (19 aserciones: capacidad con plan, bloqueo
+y cierre; totales, días, profesionales, servicios; límites de período; sin datos
+de clientes ni de otro negocio; MFA y barber rechazados). Inventarios de RPC y
+de security definer (56) actualizados. E2E a 360px: pestaña, cifras, formulario,
+día y período anterior; barber sin pestaña. Regresión `--ui` exit 0 con 808
+aserciones y 76 escenarios; 473 pruebas unitarias, lint, tipos y formato en PASS.

@@ -41,6 +41,9 @@ export default async function BusinessLayout({ children, params }: Props) {
     { href: `${root}/asistencia`, label: "Asistencia", icon: "attendance" },
     { href: `${root}/horarios`, label: "Horarios", icon: "schedule" },
     { href: `${root}/avisos`, label: "Avisos", icon: "notices" },
+    ...(manage
+      ? [{ href: `${root}/reportes`, label: "Reportes", icon: "reports" }]
+      : []),
   ];
   return (
     <AccessShell

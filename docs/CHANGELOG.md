@@ -1,5 +1,13 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Reportes para administración
+
+Nueva sección Reportes para owner/admin: turnos, facturación estimada, ocupación,
+ausencias, cancelaciones y reservas online, por día, profesional y servicio.
+Migración 26 sólo de lectura (`api.business_report`), sin datos de clientes;
+19 aserciones pgTAP y E2E a 360px. Runbook actualizado. Sin despliegue ni
+migración remota.
+
 ## 2026-12-13 — Estados de atención «En curso» y «Completado»
 
 Migración 25 aditiva sobre la asistencia: inicio y fin de atención sin motivo,
