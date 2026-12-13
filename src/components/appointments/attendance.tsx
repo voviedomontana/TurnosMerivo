@@ -141,18 +141,58 @@ export function AttendanceManager({
     page.days,
     page.timezone,
   );
-  // A client up to 30 minutes late is still the next one to receive.
-  const upcoming =
+  // Focus card for today: whoever is in service, then whoever is waiting,
+  // then the next client to receive (up to 30 minutes late).
+  const open = (item: AttendanceItem) =>
+    item.appointment_status === "confirmed";
+  const focus =
     marker === null
       ? null
-      : nextItem(
+      : (page.data.find((i) => open(i) && i.status === "in_service") ??
+        page.data.find((i) => open(i) && i.status === "arrived") ??
+        nextItem(
           page.data,
           page.now,
-          (item) =>
-            item.appointment_status === "confirmed" &&
-            item.status === "unmarked",
+          (i) => open(i) && i.status === "unmarked",
           30,
-        );
+        ));
+  const FOCUS = {
+    in_service: {
+      kicker: "En atención",
+      action: "Terminar atención de",
+      next: "completed",
+    },
+    arrived: {
+      kicker: "Esperando",
+      action: "Empezar atención de",
+      next: "in_service",
+    },
+    unmarked: {
+      kicker: "Siguiente cliente",
+      action: "Marcar llegada de",
+      next: "arrived",
+    },
+  } as const;
+  const focusStep =
+    focus && focus.status in FOCUS
+      ? FOCUS[focus.status as keyof typeof FOCUS]
+      : null;
+  const count = (status: AttendanceItem["status"]) =>
+    String(confirmedRows.filter((i) => i.status === status).length);
+  const stateText = (item: AttendanceItem) => {
+    switch (item.status) {
+      case "unmarked":
+        return "Sin registrar";
+      case "absent":
+        return "No vino";
+      case "arrived":
+        return `Llegó · ${time(item.arrived_at!)}`;
+      case "in_service":
+        return `En curso desde las ${hourOnly(item.started_at ?? item.arrived_at!)} · llegó ${hourOnly(item.arrived_at!)}`;
+      case "completed":
+        return `Completado · ${hourOnly(item.started_at ?? item.arrived_at!)} a ${hourOnly(item.completed_at!)}`;
+    }
+  };
   return (
     <>
       <p role="status" className="form-feedback">
@@ -214,24 +254,10 @@ export function AttendanceManager({
           <DayStats
             items={[
               { label: "Turnos", value: String(confirmedRows.length) },
-              {
-                label: "Llegaron",
-                value: String(
-                  confirmedRows.filter((i) => i.status === "arrived").length,
-                ),
-              },
-              {
-                label: "Sin registrar",
-                value: String(
-                  confirmedRows.filter((i) => i.status === "unmarked").length,
-                ),
-              },
-              {
-                label: "No vinieron",
-                value: String(
-                  confirmedRows.filter((i) => i.status === "absent").length,
-                ),
-              },
+              { label: "Atendidos", value: count("completed") },
+              { label: "En curso", value: count("in_service") },
+              { label: "Sin registrar", value: count("unmarked") },
+              { label: "No vinieron", value: count("absent") },
             ]}
             note={
               page.page.has_more
@@ -252,22 +278,21 @@ export function AttendanceManager({
             onPick={(date) => void run(() => refresh(undefined, date, "1"))}
           />
         )}
-        {upcoming && (
-          <section className="next-up" aria-label="Siguiente cliente">
-            <p className="next-up-kicker">Siguiente cliente</p>
-            <p className="next-up-time">{hourOnly(upcoming.starts_at)}</p>
-            <p className="next-up-name">{upcoming.customer_name}</p>
+        {focus && focusStep && (
+          <section className="next-up" aria-label={focusStep.kicker}>
+            <p className="next-up-kicker">{focusStep.kicker}</p>
+            <p className="next-up-time">{hourOnly(focus.starts_at)}</p>
+            <p className="next-up-name">{focus.customer_name}</p>
             <p>
-              {upcoming.service_name} · {upcoming.staff_name}
+              {focus.service_name} · {focus.staff_name}
             </p>
-            {upcoming.version === 0 && (
-              <Button
-                disabled={busy}
-                onClick={() => void run(() => mark(upcoming, "arrived"))}
-              >
-                Marcar llegada de {upcoming.customer_name}
-              </Button>
-            )}
+            {focus.status !== "unmarked" && <p>{stateText(focus)}</p>}
+            <Button
+              disabled={busy}
+              onClick={() => void run(() => mark(focus, focusStep.next))}
+            >
+              {focusStep.action} {focus.customer_name}
+            </Button>
           </section>
         )}
         <div className="agenda-list">
@@ -288,13 +313,9 @@ export function AttendanceManager({
                     {item.appointment_status === "cancelled"
                       ? "Turno cancelado · "
                       : ""}
-                    {item.status === "unmarked"
-                      ? "Sin registrar"
-                      : item.status === "absent"
-                        ? "No vino"
-                        : `Llegó · ${time(item.arrived_at!)}`}
+                    {stateText(item)}
                   </p>
-                  {item.status === "arrived" && (
+                  {item.arrived_at && (
                     <p>
                       {item.late
                         ? "Tardanza mayor a 30 minutos"
@@ -312,25 +333,41 @@ export function AttendanceManager({
                 </div>
                 {item.appointment_status === "confirmed" && (
                   <div className="access-form">
+                    {item.status === "unmarked" && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => void run(() => mark(item, "arrived"))}
+                      >
+                        Llegó
+                      </Button>
+                    )}
                     {item.version === 0 && (
-                      <>
-                        <Button
-                          disabled={busy}
-                          onClick={() => void run(() => mark(item, "arrived"))}
-                        >
-                          Llegó
-                        </Button>
-                        <Button
-                          variant="outline"
-                          disabled={
-                            busy ||
-                            Date.parse(item.starts_at) > Date.parse(page.now)
-                          }
-                          onClick={() => void run(() => mark(item, "absent"))}
-                        >
-                          No vino
-                        </Button>
-                      </>
+                      <Button
+                        variant="outline"
+                        disabled={
+                          busy ||
+                          Date.parse(item.starts_at) > Date.parse(page.now)
+                        }
+                        onClick={() => void run(() => mark(item, "absent"))}
+                      >
+                        No vino
+                      </Button>
+                    )}
+                    {item.status === "arrived" && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => void run(() => mark(item, "in_service"))}
+                      >
+                        Empezar atención
+                      </Button>
+                    )}
+                    {item.status === "in_service" && (
+                      <Button
+                        disabled={busy}
+                        onClick={() => void run(() => mark(item, "completed"))}
+                      >
+                        Terminar atención
+                      </Button>
                     )}
                     <Button
                       variant="outline"
@@ -368,6 +405,8 @@ export function AttendanceManager({
                             }
                           >
                             <option value="arrived">Llegó</option>
+                            <option value="in_service">En curso</option>
+                            <option value="completed">Completado</option>
                             <option value="absent">No vino</option>
                             <option value="unmarked">Sin registrar</option>
                           </select>

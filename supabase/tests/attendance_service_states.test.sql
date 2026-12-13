@@ -1,0 +1,56 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions;
+select no_plan();
+insert into auth.users(id,email,email_confirmed_at) select ('0f000000-0000-4000-8000-00000000000'||n)::uuid,'service-state-'||n||'@example.test',now() from generate_series(1,4)n;
+insert into public.businesses(id,slug,name) values('1f000000-0000-4000-8000-000000000001','service-state-alpha','Service states');
+insert into public.business_settings(business_id) values('1f000000-0000-4000-8000-000000000001');
+insert into public.business_members(id,business_id,user_id,role) select ('2f000000-0000-4000-8000-00000000000'||n)::uuid,'1f000000-0000-4000-8000-000000000001',('0f000000-0000-4000-8000-00000000000'||n)::uuid,case when n=1 then 'owner' else 'barber' end from generate_series(1,3)n;
+insert into public.staff_members(id,business_id,member_id,display_name) values('3f000000-0000-4000-8000-000000000001','1f000000-0000-4000-8000-000000000001','2f000000-0000-4000-8000-000000000002','Barber one'),('3f000000-0000-4000-8000-000000000002','1f000000-0000-4000-8000-000000000001','2f000000-0000-4000-8000-000000000003','Barber two');
+insert into public.customers(id,business_id,full_name,phone_raw,phone_status,private_notes) values('4f000000-0000-4000-8000-000000000001','1f000000-0000-4000-8000-000000000001','Synthetic service client','1144445555','needs_review','NEVER EXPOSE');
+insert into public.services(id,business_id,name,price_cents,duration_minutes,buffer_minutes) values('5f000000-0000-4000-8000-000000000001','1f000000-0000-4000-8000-000000000001','Corte',1000,30,0);
+insert into public.appointments(id,business_id,customer_id,staff_member_id,service_id,starts_at,ends_at,blocked_until,service_name_snapshot,price_cents_snapshot,duration_minutes_snapshot,buffer_minutes_snapshot,created_by)
+select ('7f000000-0000-4000-8000-00000000000'||n)::uuid,'1f000000-0000-4000-8000-000000000001','4f000000-0000-4000-8000-000000000001',case when n=5 then '3f000000-0000-4000-8000-000000000002'::uuid else '3f000000-0000-4000-8000-000000000001'::uuid end,'5f000000-0000-4000-8000-000000000001',now()-make_interval(hours=>n),now()-make_interval(hours=>n)+interval '30 minutes',now()-make_interval(hours=>n)+interval '30 minutes','Corte',1000,30,0,'0f000000-0000-4000-8000-000000000001' from generate_series(1,5)n;
+insert into app.appointment_occupancy(business_id,appointment_id,staff_member_id,generation,starts_at,blocked_until)
+select business_id,id,staff_member_id,1,starts_at,blocked_until from public.appointments where business_id='1f000000-0000-4000-8000-000000000001';
+create function pg_temp.mark(n integer,s text,k integer,v integer,r text default null,t timestamptz default null) returns jsonb language sql as $$
+select api.mark_attendance('1f000000-0000-4000-8000-000000000001',('7f000000-0000-4000-8000-00000000000'||n)::uuid,s,('8f000000-0000-4000-8000-'||lpad(k::text,12,'0'))::uuid,v,1,t,r); $$;
+create function pg_temp.read(n integer) returns jsonb language sql as $$
+select api.read_attendance('1f000000-0000-4000-8000-000000000001',('7f000000-0000-4000-8000-00000000000'||n)::uuid); $$;
+grant execute on function pg_temp.mark(integer,text,integer,integer,text,timestamptz), pg_temp.read(integer) to authenticated;
+select ok((select count(*)=6 from pg_constraint where conrelid='app.appointment_attendance'::regclass and conname in ('appointment_attendance_status_check','appointment_attendance_arrival_check','appointment_attendance_started_check','appointment_attendance_completed_check','appointment_attendance_order_check','appointment_attendance_completion_order_check')),'service state invariants are enforced by constraints');
+select ok(not exists(select 1 from unnest(array['anon','authenticated','app_server','service_role']) r where has_table_privilege(r,'app.appointment_attendance','SELECT,INSERT,UPDATE,DELETE')),'attendance table still has no runtime grants');
+select ok(not has_function_privilege('anon','api.mark_attendance(uuid,uuid,text,uuid,integer,integer,timestamptz,text)','EXECUTE') and has_function_privilege('authenticated','api.mark_attendance(uuid,uuid,text,uuid,integer,integer,timestamptz,text)','EXECUTE'),'replaced function keeps its grants');
+set local role authenticated;
+set local "request.jwt.claim.sub"='0f000000-0000-4000-8000-000000000001';set local "request.jwt.claims"='{"aal":"aal2"}';
+select is(pg_temp.mark(1,'arrived',1,0)->>'status','arrived','arrival recorded');
+select set_config('test.arrived',pg_temp.read(1)->>'arrived_at',true);
+select is(pg_temp.mark(1,'in_service',2,1)->>'status','in_service','start of service needs no reason');
+select ok(pg_temp.read(1)->>'started_at' is not null and pg_temp.read(1)->>'arrived_at'=current_setting('test.arrived'),'start keeps the arrival time');
+select is(pg_temp.mark(1,'in_service',2,1)->>'version','2','identical replay does not mutate');
+select is(pg_temp.mark(1,'completed',3,2)->>'status','completed','completion needs no reason');
+select ok(pg_temp.read(1)->>'completed_at' is not null and pg_temp.read(1)->>'started_at' is not null,'completion keeps start and records end');
+select throws_ok($$select pg_temp.mark(1,'in_service',4,3)$$,'PT400','CORRECTION_REASON_REQUIRED','going back is a correction');
+select is(pg_temp.mark(1,'in_service',5,3,'Se terminó por error')->>'status','in_service','reasoned correction reopens service');
+select ok(pg_temp.read(1)->>'completed_at' is null and pg_temp.read(1)->>'started_at' is not null,'reopening clears only the end');
+select is(pg_temp.mark(2,'completed',6,0)->>'status','completed','a forgotten flow can be completed directly');
+select ok((select x->>'arrived_at' is not null and x->>'started_at' is not null and x->>'completed_at' is not null from pg_temp.read(2) x),'direct completion fills the whole timeline');
+select is(pg_temp.mark(3,'absent',7,0)->>'status','absent','absence recorded');
+select throws_ok($$select pg_temp.mark(1,'absent',14,4)$$,'PT400','CORRECTION_REASON_REQUIRED','moving to absent is always a correction');
+select throws_ok($$select pg_temp.mark(3,'unmarked',15,1)$$,'PT400','CORRECTION_REASON_REQUIRED','clearing an absence is a correction');
+select throws_ok($$select pg_temp.mark(3,'in_service',8,1)$$,'PT400','CORRECTION_REASON_REQUIRED','absence to service is a correction');
+select is(pg_temp.mark(4,'in_service',9,0)->>'late','true','late arrival stays an incident while in service');
+select ok(exists(select 1 from jsonb_array_elements(api.list_attendance_page('1f000000-0000-4000-8000-000000000001',((now() at time zone 'America/Argentina/Buenos_Aires')::date-1)::text,3,true)->'data') x where x->>'id'='7f000000-0000-4000-8000-000000000004'),'late in-service appointment appears in the incident filter');
+select throws_ok($$select pg_temp.mark(4,'done',10,1)$$,'PT400','VALIDATION_ERROR','unknown state rejected');
+select throws_ok($$select pg_temp.mark(4,'completed',11,1,null,now()-interval '1 hour')$$,'PT400','VALIDATION_ERROR','arrival time only accompanies an arrival');
+set local "request.jwt.claim.sub"='0f000000-0000-4000-8000-000000000002';set local "request.jwt.claims"='{"aal":"aal1"}';
+select is(pg_temp.mark(4,'completed',12,1)->>'status','completed','linked barber completes own service');
+select throws_ok($$select pg_temp.mark(5,'in_service',13,0)$$,'PT404','NOT_FOUND','barber cannot start a colleague service');
+select ok(not (pg_temp.read(4) ?| array['phone_raw','private_notes','email','customer_id','price_cents']),'projection stays minimal');
+reset role;
+select ok((select bool_and(after_data ? 'started_at' and after_data ? 'completed_at') from app.attendance_events where business_id='1f000000-0000-4000-8000-000000000001'),'history records the service timeline');
+select ok(not exists(select 1 from app.attendance_requests where business_id='1f000000-0000-4000-8000-000000000001' and result ?| array['customer_name','staff_name','service_name']),'replay ledger still excludes names');
+select is((select status from public.appointments where id='7f000000-0000-4000-8000-000000000001'),'confirmed','booking status is untouched');
+select is((select count(*) from app.appointment_occupancy where business_id='1f000000-0000-4000-8000-000000000001' and released_at is null),5::bigint,'occupancy is untouched');
+select * from finish();
+rollback;

@@ -207,3 +207,38 @@ completa `--ui` PASS con 760 aserciones pgTAP y 76 escenarios, incluido
 «Staff notices HTTP/E2E». Sin contenedores remanentes.
 Para publicar hace falta, en este orden y con autorización: aplicar la
 migración en Supabase de producción y desplegar la app.
+
+## Estados de atención: «En curso» y «Completado» (2026-12-13)
+
+Aprobado por el titular como primera función de la lista pendiente.
+
+- Modelo: pasos nuevos de la **asistencia** existente, no del estado de la
+  reserva. Flujo `Sin registrar → Llegó → En curso → Completado`; `No vino`
+  sigue igual. El turno queda `confirmed`, la ocupación no se libera y no cambia
+  ningún precio, reseña ni regla de reserva.
+- Migración 25 `20261213150000_attendance_service_states.sql`: columnas
+  `started_at` y `completed_at` con restricciones de coherencia y orden;
+  reemplaza `app.attendance_projection`, `api.mark_attendance` y
+  `api.list_attendance_page` con la misma firma y permisos. Avanzar en el flujo
+  no pide motivo; volver atrás, pasar a «No vino» o cambiar una hora sigue siendo
+  una corrección auditada con motivo. Si se salta un paso (por ejemplo, completar
+  directamente), se completan las horas faltantes con la hora actual.
+- Permisos sin cambios: owner/admin en todo el negocio; barber sólo en los turnos
+  del profesional vinculado; MFA, If-Match, Idempotency-Key, historial y auditoría
+  intactos.
+- UI de asistencia: botones «Empezar atención» y «Terminar atención»; la tarjeta
+  de foco del día muestra primero a quien está en atención, después a quien está
+  esperando y por último al siguiente cliente. Contadores: Turnos, Atendidos, En
+  curso, Sin registrar, No vinieron. El editor de correcciones suma los dos estados.
+- La tardanza mayor a 30 minutos se conserva como incidencia aunque el turno
+  avance a «En curso» o «Completado».
+- Corrección de paso: el contador de avisos ignora respuestas viejas (sólo la
+  última consulta actualiza el estado) y expone `data-notices-checked` para que
+  la prueba del aviso en vivo no dependa de tiempos.
+
+Pruebas: `attendance_service_states.test.sql` (29 aserciones: transiciones,
+correcciones con motivo, permisos de barber, proyección mínima, historial,
+reserva y ocupación intactas). La prueba original de asistencia sigue en PASS sin
+cambios. Regresión `--ui`: exit 0, 789 aserciones pgTAP, 76 escenarios; E2E de
+asistencia con inicio y fin de atención en el navegador. Lint, tipos, formato y
+469 pruebas unitarias en PASS.

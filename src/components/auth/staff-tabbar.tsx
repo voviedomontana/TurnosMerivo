@@ -39,7 +39,10 @@ export function StaffTabbar({
   const pathname = usePathname();
   const [unread, setUnread] = useState(0);
   const [toast, setToast] = useState("");
+  const [checked, setChecked] = useState(false);
   const last = useRef<string | null | undefined>(undefined);
+  // Only the most recently issued check may update state.
+  const issued = useRef(0);
   const noticesTab = tabs.find((t) => t.icon === "notices");
 
   useEffect(() => {
@@ -47,10 +50,11 @@ export function StaffTabbar({
     let stopped = false;
     const check = () => {
       if (document.visibilityState !== "visible") return;
+      const id = ++issued.current;
       fetch(`${noticesUrl}/unread-count`, { cache: "no-store" })
         .then((response) => (response.ok ? response.json() : null))
         .then((value: unknown) => {
-          if (stopped || value === null) return;
+          if (stopped || value === null || id !== issued.current) return;
           const parsed = unreadNotices.safeParse(value);
           if (!parsed.success) return;
           const { unread: count, latest_at } = parsed.data;
@@ -68,6 +72,7 @@ export function StaffTabbar({
             );
           last.current = latest_at;
           setUnread(count);
+          setChecked(true);
         })
         .catch(() => undefined);
     };
@@ -100,7 +105,11 @@ export function StaffTabbar({
   const badge = unread >= 100 ? "99+" : String(unread);
   return (
     <>
-      <nav className="staff-tabbar" aria-label="Secciones del negocio">
+      <nav
+        className="staff-tabbar"
+        aria-label="Secciones del negocio"
+        data-notices-checked={checked ? "" : undefined}
+      >
         {tabs.map((tab) => {
           const Icon = ICONS[tab.icon] ?? Home;
           const count = tab.icon === "notices" && unread > 0 && !onNotices;

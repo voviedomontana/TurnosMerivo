@@ -171,6 +171,16 @@ export async function runAttendanceBrowser({
     });
     await other.getByRole("button", { name: "Llegó", exact: true }).click();
     await expect(other).toContainText("Tardanza mayor a 30 minutos");
+    // Service flow: start and finish without a correction reason.
+    await other
+      .getByRole("button", { name: "Empezar atención", exact: true })
+      .click();
+    await expect(other).toContainText("En curso desde las");
+    await other
+      .getByRole("button", { name: "Terminar atención", exact: true })
+      .click();
+    await expect(other).toContainText("Completado ·");
+    await expect(other).toContainText("Tardanza mayor a 30 minutos");
     await page.getByLabel("Mostrar", { exact: true }).selectOption("true");
     await page
       .getByRole("button", { name: "Consultar asistencia", exact: true })
@@ -217,7 +227,7 @@ export async function runAttendanceBrowser({
     });
     assert.equal(errors, 0);
     console.log(
-      "Attendance HTTP/E2E PASS: own linked customers only, 428, authorized replay/409, quick arrival, audited correction, incident filter, unchanged occupancy and mobile layout.",
+      "Attendance HTTP/E2E PASS: own linked customers only, 428, authorized replay/409, quick arrival, start/finish service without reason, audited correction, incident filter, unchanged occupancy and mobile layout.",
     );
   } finally {
     await context.close();

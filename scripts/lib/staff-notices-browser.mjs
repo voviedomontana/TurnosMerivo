@@ -165,11 +165,11 @@ export async function runStaffNoticesBrowser({
     });
     step = "live toast";
     // A notice that arrives while the app is open shows a toast on next check.
-    const firstCheck = page.waitForResponse((r) =>
-      r.url().endsWith("/notices/unread-count"),
-    );
     await page.goto(`${origin}/app/${b}`);
-    await firstCheck;
+    // Baseline processed: later checks compare against it.
+    await expect(
+      page.locator(".staff-tabbar[data-notices-checked]"),
+    ).toHaveCount(1);
 
     sql(
       `insert into public.appointment_events(id,business_id,appointment_id,version,event_type,actor_user_id,actor_member_id,reason,before_data,after_data,request_id,created_at) values ${event(randomUUID(), other, 2, "cancelled", adminMember, users[1].id, 0)};`,

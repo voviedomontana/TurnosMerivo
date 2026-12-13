@@ -6,19 +6,21 @@ autorización explícita del titular en el chat de ese agente, en el momento.
 
 ## 1. Qué se despliega
 
-| Dato              | Valor                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| Rama de trabajo   | `codex/session-ui-refresh` (en GitHub)                                                |
-| Commit a publicar | Punta de la rama: `9d58d79` (código) + un commit posterior sólo con este runbook      |
-| Base              | `f02f4328c19e67594021e659d8fa98e247b2163b` (publicado hoy; fast-forward directo)      |
-| Migración nueva   | `supabase/migrations/20261213120000_staff_notices.sql` (sería la 24)                  |
-| SHA-256 migración | `37bb72c57436e131083880bfb3b7d41fd68c03d3b28da53b41fe4174477988fd` (contenido en git) |
-| Detalle funcional | `docs/SESSION_UI_REFRESH_REPORT.md`, `docs/SESSION_STAFF_NOTICES_DESIGN.md`           |
+| Dato              | Valor                                                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Rama de trabajo   | `codex/session-ui-refresh` (en GitHub)                                                                                     |
+| Commit a publicar | Punta de la rama: `9d58d79` (UI y avisos) + estados de atención + este runbook                                             |
+| Base              | `f02f4328c19e67594021e659d8fa98e247b2163b` (publicado hoy; fast-forward directo)                                           |
+| Migración 24      | `20261213120000_staff_notices.sql`, SHA-256 `37bb72c57436e131083880bfb3b7d41fd68c03d3b28da53b41fe4174477988fd`             |
+| Migración 25      | `20261213150000_attendance_service_states.sql`, SHA-256 `47941ccbd5d5eec9ef05153260b0cd76d5c3d2010f02a6e1b3b85abfa889d0b0` |
+| Detalle funcional | `docs/SESSION_UI_REFRESH_REPORT.md`, `docs/SESSION_STAFF_NOTICES_DESIGN.md`                                                |
 
 Contenido: visual del prototipo sólo para Session; reserva guiada; catálogo que
 abre la reserva preseleccionada; panel de promoción activa; autogestión con
 cuenta regresiva y calendario local; barra por rol; vista del día y semanal en
-agenda/asistencia; **avisos dentro de la app** (única parte que toca la base).
+agenda/asistencia; **avisos dentro de la app** (migración 24) y **estados de
+atención «En curso» y «Completado»** en asistencia (migración 25). Las dos
+migraciones son las únicas partes que tocan la base.
 
 ## 2. Destino de producción (de los informes vigentes)
 
@@ -53,23 +55,28 @@ detenerse e informar al titular.
 ## 4. Verificaciones previas (sin efectos)
 
 1. `git fetch` y confirmar que la punta de `origin/codex/session-ui-refresh`
-   contiene `9d58d79`, que después sólo cambia `docs/`, y que
+   contiene `9d58d79` y el commit de estados de atención, y que
    `origin/codex/production-readiness` = `f02f4328` (ancestro directo).
 2. En la rama: `npm ci`, `npm run lint`, `npm run typecheck`,
    `npm run format:check`, `npm test` (esperado: 469 PASS).
 3. Regresión aislada (Docker, contenedores descartables, no lee `.env`):
    `node scripts/test-s2-security-isolated.mjs --ui`. Resultado de referencia:
-   exit 0, 760 aserciones pgTAP, 76 escenarios, incluido
-   «Staff notices HTTP/E2E PASS». Debe terminar con 0 contenedores
+   exit 0, 789 aserciones pgTAP, 76 escenarios, incluidos
+   «Staff notices HTTP/E2E PASS» y «Attendance HTTP/E2E PASS … start/finish
+   service without reason». Debe terminar con 0 contenedores
    `merivo-s2-check-*`.
 4. Build de Netlify en Linux: `npm run test:netlify:build -- --linux` (en Windows
    el empaquetado edge falla por un problema previo, ajeno a este cambio).
 5. Lectura en producción: historial remoto con exactamente las 23 migraciones del
-   repositorio y ninguna `20261213120000`; Netlify con builds detenidos y deploy
+   repositorio y ninguna `20261213120000` ni `20261213150000`; Netlify con builds detenidos y deploy
    publicado `6b1ee2ff…`.
 6. Opcional pero recomendado: probar en un iPhone/Safari real (no se hizo).
 
-## 5. 🔒 Aplicar la migración 24 en Supabase producción
+## 5. 🔒 Aplicar las migraciones 24 y 25 en Supabase producción
+
+Una por vez, en orden, cada una en su transacción y con su hash verificado.
+
+### 5.1 Migración 24: avisos del personal
 
 Va **antes** del código: es aditiva y la versión publicada no la usa, así que no
 afecta lo que hoy está en línea. El código nuevo sí la necesita (página Avisos y
@@ -97,6 +104,33 @@ Verificación posterior (sólo lectura):
   service_role. `app.visible_staff_notices` no ejecutable por `authenticated`.
 - Funciones `security definer` en `app`, `api`, `app_internal`: 55.
 - Conteos de negocio sin cambios (usuarios, clientes, turnos, auditorías).
+
+### 5.2 Migración 25: estados de atención
+
+- Autorización explícita: fuente `20261213150000_attendance_service_states.sql`
+  con su SHA-256, destino `vdcqybdjsmwapvkoghqj`.
+- Agrega a `app.appointment_attendance` las columnas `started_at` y
+  `completed_at` (nulas) y reemplaza sus restricciones para aceptar
+  `in_service` y `completed`. Reemplaza, con la misma firma y permisos,
+  `app.attendance_projection`, `api.mark_attendance` y
+  `api.list_attendance_page`. No edita la migración de asistencia aplicada ni
+  modifica filas existentes (las actuales cumplen las restricciones nuevas).
+- `ALTER TABLE` toma un bloqueo exclusivo breve sobre una tabla chica; las
+  restricciones se validan contra las filas actuales dentro de la transacción.
+- Compatible hacia atrás: el código publicado (`f02f4328`) sigue funcionando
+  mientras no existan filas `in_service` o `completed`, y sólo el código nuevo
+  las crea.
+
+Verificación posterior (sólo lectura):
+
+- Historial: 25 migraciones; las 24 anteriores intactas.
+- `app.appointment_attendance` con columnas `started_at` y `completed_at`, las
+  restricciones `appointment_attendance_status_check`, `_arrival_check`,
+  `_started_check`, `_completed_check`, `_order_check` y
+  `_completion_order_check`; RLS forzada y sin grants de tabla.
+- `api.mark_attendance` ejecutable por `authenticated` y no por anon.
+- Funciones `security definer`: sigue en 55 (se reemplazan, no se agregan).
+- Conteos de asistencia y de turnos sin cambios.
 
 ## 6. 🔒 Publicar el código
 
@@ -127,6 +161,9 @@ Personal (owner con MFA):
   30 días (los de la propia persona no aparecen). Abrirla limpia el contador.
 - `GET /api/v1/businesses/{id}/notices/unread-count` 200 con sesión; 401 sin ella.
 - Barber (si ya aceptó su alta): sin Agenda; Avisos sólo de sus turnos.
+- Asistencia: los botones «Empezar atención» y «Terminar atención» aparecen
+  según el estado. No usarlos sobre turnos reales sólo para probar: si hace falta
+  probarlos en vivo, pedir autorización y usar un turno real ya atendido.
 - Logs de funciones sin errores 5xx nuevos.
 
 ## 8. Reversión
@@ -135,8 +172,15 @@ Personal (owner con MFA):
   `f02f4328`) desde Netlify. Es instantáneo y no toca datos. Opcionalmente
   devolver `codex/production-readiness` a `f02f4328` con un push normal sólo si
   el titular lo autoriza (sería un retroceso de rama: requiere su aprobación).
-- **Base:** la migración 24 puede quedar; la versión anterior no la usa. Si hubiera
-  que retirarla, crear una migración correctiva nueva (nunca editar ni borrar la 24) y aplicarla con la misma autorización y verificación.
+- **Base:** las migraciones 24 y 25 pueden quedar; la versión anterior no las usa.
+  Si hubiera que retirarlas, crear una migración correctiva nueva (nunca editar ni
+  borrar las aplicadas) y aplicarla con la misma autorización y verificación.
+- **Cuidado con la 25:** si se vuelve al frontend anterior **después** de que el
+  personal haya marcado «En curso» o «Completado», la pantalla de asistencia
+  anterior no reconoce esos estados y falla al listar los días que los tengan.
+  Preferir corregir hacia adelante. Si la reversión es inevitable, el titular
+  debe autorizar una migración correctiva que pase esos registros a `arrived`
+  conservando la hora de llegada (cambio de datos auditado).
 - Ningún paso de reversión borra turnos, clientes ni auditorías.
 
 ## 9. Registro al terminar
@@ -153,4 +197,7 @@ y cualquier desvío. Sin secretos ni datos personales.
   visible). Carga baja para el plan Free.
 - La primera vez, cada persona ve como no leídos los movimientos de 30 días.
 - «Clientes» ya no está en la barra; sigue en el inicio del negocio.
+- «En curso» y «Completado» son registros internos: no cambian el estado de
+  la reserva, no liberan el horario ni afectan precios, reseñas o reservas
+  futuras.
 - El logo es el recorte del afiche; falta el archivo oficial para verlo nítido.

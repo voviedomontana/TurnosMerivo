@@ -3,14 +3,24 @@ import { localDate } from "@/modules/availability/schemas";
 
 const version = z.number().int().min(0).max(2147483647);
 const instant = z.iso.datetime({ offset: true });
+export const attendanceStatus = z.enum([
+  "unmarked",
+  "arrived",
+  "in_service",
+  "completed",
+  "absent",
+]);
 export const attendanceMetadata = z.object({
   id: z.uuid(),
   appointment_version: version.min(1),
   appointment_status: z.enum(["confirmed", "cancelled"]),
   starts_at: instant,
   scheduled_start_at: instant,
-  status: z.enum(["unmarked", "arrived", "absent"]),
+  status: attendanceStatus,
   arrived_at: instant.nullable(),
+  // Optional so a projection from before the service-states migration parses.
+  started_at: instant.nullable().optional(),
+  completed_at: instant.nullable().optional(),
   version,
   updated_at: instant.nullable(),
   late: z.boolean(),
@@ -45,7 +55,7 @@ export const attendanceQuery = z
   .strict();
 export const attendanceInput = z
   .object({
-    status: z.enum(["unmarked", "arrived", "absent"]),
+    status: attendanceStatus,
     arrived_at: instant.nullable().optional(),
     reason: z
       .string()

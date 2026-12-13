@@ -1,5 +1,13 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Estados de atención «En curso» y «Completado»
+
+Migración 25 aditiva sobre la asistencia: inicio y fin de atención sin motivo,
+correcciones auditadas como antes; la reserva, la ocupación y los precios no
+cambian. Botones y foco del día en asistencia, contadores nuevos, 29 aserciones
+pgTAP y E2E. Runbook de despliegue actualizado con la migración 25 y su
+advertencia de reversión. Sin despliegue ni migración remota.
+
 ## 2026-12-13 — Avisos dentro de la app para el personal
 
 Nueva sección «Avisos» con contador y aviso en pantalla para turnos nuevos,
