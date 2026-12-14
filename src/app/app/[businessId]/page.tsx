@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BarChart3,
+  Bell,
   Users,
   ShieldCheck,
   Scissors,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 import { requireBusinessPage } from "@/modules/auth/page-session";
 import { can } from "@/modules/auth/permissions";
+import { usesPilotExperience } from "@/modules/businesses/branding";
 export default async function BusinessPage({
   params,
 }: {
@@ -15,6 +17,8 @@ export default async function BusinessPage({
 }) {
   const { businessId } = await params;
   const { me, member, aal } = await requireBusinessPage(businessId);
+  // Pilot businesses reach notices from the tab bar and its unread badge.
+  const pilot = usesPilotExperience(member.slug);
   const manage = can(
     { userId: me.id, businessId, role: member.role, aal, active: true },
     "members:read",
@@ -69,6 +73,19 @@ export default async function BusinessPage({
             <h2>Agenda</h2>
             <p>Confirmá, reprogramá y cancelá los turnos de tu negocio.</p>
             <span className="tile-action">Ver agenda →</span>
+          </Link>
+        )}
+        {!pilot && (
+          <Link
+            href={`/app/${businessId}/avisos`}
+            className="product-card business-tile"
+          >
+            <Bell aria-hidden />
+            <h2>Avisos</h2>
+            <p>
+              Turnos nuevos, reprogramados y cancelados de los últimos 30 días.
+            </p>
+            <span className="tile-action">Ver avisos →</span>
           </Link>
         )}
         <Link

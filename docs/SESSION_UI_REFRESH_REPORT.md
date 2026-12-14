@@ -342,3 +342,27 @@ mejorarlo al máximo sin perder su esencia.
 
 Regresión `--ui` exit 0 (Brand UI/E2E con el logo nuevo), 476 pruebas unitarias,
 lint, tipos y formato en PASS.
+
+## Experiencia nueva sólo para Session (2026-12-13)
+
+Decisión del titular: la parte de UX y visual queda para Session, el negocio de
+prueba; las funciones nuevas quedan para todos los negocios.
+
+- `usesPilotExperience(slug)` en `src/modules/businesses/branding.ts` decide la
+  experiencia. Hoy es verdadera sólo para `session-barber-studio`.
+- **Sólo Session:** tema y logo; reserva guiada y catálogo con «Reservar»;
+  panel de promoción; autogestión nueva; barra de pestañas con insignia de
+  avisos; vista del día en agenda y foco de asistencia.
+- **Demás negocios:** pantallas clásicas restauradas tal como estaban en
+  `f02f432` (`components/public-booking/classic/*`,
+  `components/appointments/classic/*`). Reciben las funciones nuevas con esa
+  interfaz: tarjetas «Avisos» y «Reportes» en el inicio, historial del cliente,
+  «Empezar/Terminar atención» y estados En curso/Completado en asistencia, y
+  bloqueos del barbero.
+- Las pruebas E2E de reserva guiada y avisos usan negocios sintéticos marcados
+  como piloto con `MERIVO_PILOT_UX_TEST_PREFIXES` (sólo con
+  `PUBLIC_BOOKING_ENVIRONMENT=discardable`). Reportes, historial y asistencia se
+  prueban con la interfaz clásica. La prueba de marca comprueba que Session ve
+  la experiencia piloto y otro negocio con catálogo ve la clásica.
+- Regresión `--ui` exit 0 (838 pgTAP, 76 escenarios, todas las E2E), 478
+  pruebas unitarias, lint, tipos y formato en PASS.

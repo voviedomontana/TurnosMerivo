@@ -175,7 +175,7 @@ export async function runAttendanceBrowser({
     await other
       .getByRole("button", { name: "Empezar atención", exact: true })
       .click();
-    await expect(other).toContainText("En curso desde las");
+    await expect(other).toContainText("En curso · llegó");
     await other
       .getByRole("button", { name: "Terminar atención", exact: true })
       .click();

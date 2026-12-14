@@ -4,6 +4,8 @@ import { requireBusinessPage } from "@/modules/auth/page-session";
 import { AccessError } from "@/modules/auth/service";
 import { listInitialAttendance } from "@/modules/attendance/service";
 import { AttendanceManager } from "@/components/appointments/attendance";
+import { ClassicAttendanceManager } from "@/components/appointments/classic/attendance";
+import { usesPilotExperience } from "@/modules/businesses/branding";
 
 export default async function AttendancePage({
   params,
@@ -38,7 +40,11 @@ export default async function AttendancePage({
         </p>
       </section>
       {initial ? (
-        <AttendanceManager businessId={businessId} initial={initial} />
+        usesPilotExperience(member.slug) ? (
+          <AttendanceManager businessId={businessId} initial={initial} />
+        ) : (
+          <ClassicAttendanceManager businessId={businessId} initial={initial} />
+        )
       ) : (
         <section className="product-card">
           <h2>El control de asistencia todavía no está disponible.</h2>

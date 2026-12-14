@@ -140,6 +140,9 @@ export async function runAm0405Browser({
       SUPABASE_AUTH_ADMIN_KEY: "isolated-unused-key",
       DATABASE_URL_APP_SERVER: publicDatabaseUrl,
       PUBLIC_BOOKING_ENVIRONMENT: "discardable",
+      // Public booking and notices fixtures run the pilot UX; the rest of the
+      // synthetic businesses cover the classic screens.
+      MERIVO_PILOT_UX_TEST_PREFIXES: "pb-,notices-ui-",
       PUBLIC_BOOKING_NETWORK_MODE: "loopback-only",
       PUBLIC_BOOKING_TEST_ORIGIN: "http://127.0.0.1:1",
       PUBLIC_BOOKING_TEST_CHALLENGE_KEY: randomBytes(32).toString("base64url"),

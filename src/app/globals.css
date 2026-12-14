@@ -2400,7 +2400,9 @@ h2 {
   white-space: nowrap;
 }
 /* Empty live regions stay in the DOM for announcements but take no space. */
-.product-main .form-feedback:empty {
+.product-shell[data-business-brand="session"]
+  .product-main
+  .form-feedback:empty {
   display: none;
 }
 

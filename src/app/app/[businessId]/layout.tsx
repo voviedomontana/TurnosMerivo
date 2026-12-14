@@ -4,7 +4,10 @@ import { AccessShell } from "@/components/auth/shell";
 import { StaffTabbar, type StaffTab } from "@/components/auth/staff-tabbar";
 import { can } from "@/modules/auth/permissions";
 import { requireBusinessPage } from "@/modules/auth/page-session";
-import { businessBrandForSlug } from "@/modules/businesses/branding";
+import {
+  businessBrandForSlug,
+  usesPilotExperience,
+} from "@/modules/businesses/branding";
 
 // React discards this memoized authorization result after each server request.
 const readBusinessContext = cache(requireBusinessPage);
@@ -51,10 +54,12 @@ export default async function BusinessLayout({ children, params }: Props) {
       brand={businessBrandForSlug(member.slug)}
       homeHref={root}
       sectionNav={
-        <StaffTabbar
-          tabs={tabs}
-          noticesUrl={`/api/v1/businesses/${member.business_id}/notices`}
-        />
+        usesPilotExperience(member.slug) ? (
+          <StaffTabbar
+            tabs={tabs}
+            noticesUrl={`/api/v1/businesses/${member.business_id}/notices`}
+          />
+        ) : undefined
       }
     >
       {children}

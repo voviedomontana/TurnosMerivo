@@ -9,6 +9,8 @@ import {
 } from "@/modules/appointments/service";
 import { readCatalog } from "@/modules/services/catalog";
 import { AgendaManager } from "@/components/appointments/agenda";
+import { ClassicAgendaManager } from "@/components/appointments/classic/agenda";
+import { usesPilotExperience } from "@/modules/businesses/branding";
 export default async function AgendaPage({
   params,
   searchParams,
@@ -57,7 +59,11 @@ export default async function AgendaPage({
         </h1>
         <p>Organizá los turnos de tu negocio y confirmá cada horario.</p>
       </section>
-      <AgendaManager businessId={businessId} {...loaded} />
+      {usesPilotExperience(member.slug) ? (
+        <AgendaManager businessId={businessId} {...loaded} />
+      ) : (
+        <ClassicAgendaManager businessId={businessId} {...loaded} />
+      )}
       <Link className="back-link" href={`/app/${businessId}/asistencia`}>
         Registrar llegadas y ausencias →
       </Link>

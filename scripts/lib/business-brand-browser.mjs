@@ -37,7 +37,9 @@ export async function runBusinessBrandBrowser({
   const themed = randomUUID(),
     control = randomUUID(),
     staff = randomUUID(),
-    service = randomUUID();
+    service = randomUUID(),
+    controlStaff = randomUUID(),
+    controlService = randomUUID();
   const slug = "session-barber-studio",
     otherSlug = `brand-control-${control.slice(0, 12)}`;
   sql(`insert into public.businesses(id,slug,name) values('${themed}','${slug}','Session Barber Studio'),('${control}','${otherSlug}','Control de marca');
@@ -45,7 +47,10 @@ export async function runBusinessBrandBrowser({
     insert into public.business_members(business_id,user_id,role) values('${themed}','${users[0].id}','owner'),('${themed}','${users[2].id}','barber');
     insert into public.staff_members(id,business_id,display_name) values('${staff}','${themed}','Profesional de marca de prueba');
     insert into public.services(id,business_id,name,price_cents,duration_minutes) values('${service}','${themed}','Servicio de prueba',100000,30);
-    insert into public.staff_services(business_id,staff_member_id,service_id) values('${themed}','${staff}','${service}');`);
+    insert into public.staff_services(business_id,staff_member_id,service_id) values('${themed}','${staff}','${service}');
+    insert into public.staff_members(id,business_id,display_name) values('${controlStaff}','${control}','Profesional de control');
+    insert into public.services(id,business_id,name,price_cents,duration_minutes) values('${controlService}','${control}','Servicio de control',100000,30);
+    insert into public.staff_services(business_id,staff_member_id,service_id) values('${control}','${controlStaff}','${controlService}');`);
   const cookies = (values) =>
     values.map((c) => ({
       name: c.name,
@@ -168,6 +173,8 @@ export async function runBusinessBrandBrowser({
       }),
     ).toBeVisible();
     await expect(page).toHaveTitle(/Session Barber Studio/);
+    // Pilot UX: team catalog with per-service booking buttons.
+    await expect(page.locator("#equipo")).toHaveCount(1);
     await expect(
       page.getByRole("img", { name: "Session Barber Studio", exact: true }),
     ).toBeVisible();
@@ -201,6 +208,12 @@ export async function runBusinessBrandBrowser({
     await expect(
       page.getByRole("img", { name: "Merivo, diamante rojo y nombre dorado" }),
     ).toBeVisible();
+    // Other businesses keep the classic public screen.
+    await expect(
+      page.getByRole("heading", { name: "Profesional de control" }),
+    ).toBeVisible();
+    await expect(page.locator("#equipo")).toHaveCount(0);
+    await expect(page.locator(".team-service-book")).toHaveCount(0);
     assert.equal(publicErrors, 0);
   } finally {
     await anonymous.close();
@@ -265,6 +278,6 @@ export async function runBusinessBrandBrowser({
     `update public.business_settings set public_booking_enabled=false where business_id in ('${themed}','${control}');`,
   );
   console.log(
-    "Brand UI/E2E PASS: Session-only admin/public/manage theme, restored official logo, 390/1280px, button contrast, platform/other-tenant isolation, barber permissions and anonymous denial.",
+    "Brand UI/E2E PASS: Session-only admin/public/manage theme and pilot UX (others classic), restored official logo, 390/1280px, button contrast, platform/other-tenant isolation, barber permissions and anonymous denial.",
   );
 }

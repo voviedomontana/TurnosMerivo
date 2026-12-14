@@ -26,6 +26,17 @@ atención «En curso» y «Completado»** en asistencia (migración 25) y
 ficha (migración 27). Las cuatro migraciones son las únicas partes que tocan la
 base.
 
+**Alcance por negocio.** El tema visual y la experiencia nueva (reserva guiada,
+catálogo con «Reservar», promoción, autogestión nueva, barra de pestañas, vista
+del día y foco de asistencia) son **sólo para Session**, que funciona como
+negocio piloto. Los demás negocios conservan las pantallas clásicas publicadas
+en `f02f432` y reciben las **funciones** nuevas con esa interfaz: tarjetas
+«Avisos» y «Reportes» en el inicio, historial en la ficha del cliente, botones
+«Empezar/Terminar atención» y bloqueos del barbero. La variable
+`MERIVO_PILOT_UX_TEST_PREFIXES` es sólo para servidores de prueba desechables
+(se ignora fuera de `PUBLIC_BOOKING_ENVIRONMENT=discardable`): **no** cargarla
+en Netlify.
+
 ## 2. Destino de producción (de los informes vigentes)
 
 | Dato                         | Valor                                                                 |
@@ -188,6 +199,9 @@ Público (`/b/session-barber-studio`), en celular y escritorio:
 - «Reservar con …» y «Reservar» por servicio abren la reserva en el paso 3 con
   barbero y servicio elegidos; se ven días y horarios. **No confirmar** una
   reserva salvo autorización específica.
+- Si existe otro negocio publicado, su página `/b/<slug>` debe verse como
+  antes (tarjetas de profesionales con precios, sin «Reservar» por servicio ni
+  pasos de reserva guiada) y con identidad Merivo.
 - Panel de promoción sólo si el catálogo informa una activa (hoy no debería).
 - Turnstile sigue apareciendo y validando en el paso de datos.
 

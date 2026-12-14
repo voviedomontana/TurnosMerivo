@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BrandLogo } from "@/components/brand-logo";
-import { businessBrandForSlug } from "@/modules/businesses/branding";
+import {
+  businessBrandForSlug,
+  usesPilotExperience,
+} from "@/modules/businesses/branding";
 import { PublicManage } from "@/components/public-booking/manage";
+import { ClassicPublicManage } from "@/components/public-booking/classic/manage";
 import { isBusinessSlug } from "@/modules/businesses/schemas";
 export async function generateMetadata({
   params,
@@ -24,6 +28,7 @@ export default async function ManagePage({
 }) {
   const { slug, id } = await params;
   const brand = businessBrandForSlug(slug);
+  const Manage = usesPilotExperience(slug) ? PublicManage : ClassicPublicManage;
   if (!isBusinessSlug(slug) || !z.uuid().safeParse(id).success) notFound();
   return (
     <div className="product-shell" data-business-brand={brand?.key}>
@@ -31,7 +36,7 @@ export default async function ManagePage({
         <BrandLogo href={`/b/${slug}`} brand={brand} />
       </header>
       <main className="product-main">
-        <PublicManage
+        <Manage
           key={`${slug}:${id}`}
           slug={slug}
           id={id}

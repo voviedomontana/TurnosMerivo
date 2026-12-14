@@ -119,11 +119,13 @@ export async function runBusinessReportsBrowser({
     );
   try {
     await page.goto(`${origin}/app/${b}`);
-    const tabs = page.getByRole("navigation", {
-      name: "Secciones del negocio",
-    });
     await fits();
-    await tabs.getByRole("link", { name: "Reportes", exact: true }).click();
+    // Classic business (no pilot tab bar): reports open from the home tile.
+    await expect(
+      page.getByRole("navigation", { name: "Secciones del negocio" }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Ver avisos/ })).toBeVisible();
+    await page.getByRole("link", { name: /Ver reportes/ }).click();
     await expect(
       page.getByRole("heading", { name: "Reportes.", exact: true }),
     ).toBeVisible();

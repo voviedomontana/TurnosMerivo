@@ -1,5 +1,11 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Experiencia nueva sólo para Session
+
+El tema y la experiencia nueva quedan como piloto de Session. Los demás negocios
+conservan las pantallas clásicas y reciben las funciones nuevas (avisos,
+reportes, historial, estados de atención y bloqueos) con esa interfaz.
+
 ## 2026-12-13 — Logo oficial de Session restaurado
 
 Logo del perfil oficial ampliado 4× con bordes nítidos y fondo transparente,
