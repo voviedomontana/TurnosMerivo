@@ -484,25 +484,15 @@
 .brand-session {
   flex-shrink: 0;
 }
-.session-logo-window {
-  position: relative;
+/* Official logo, restored at 4x from the profile image; transparent background. */
+.session-logo {
   display: block;
-  width: 240px;
-  aspect-ratio: 15 / 7;
-  overflow: hidden;
-}
-/* Display only the original logo region; the supplied raster is never redrawn. */
-.session-logo-source {
-  position: absolute;
-  width: 300%;
-  max-width: none;
+  width: 220px;
   height: auto;
-  left: -100%;
-  top: -151.428571%;
 }
 @media (max-width: 600px) {
-  .session-logo-window {
-    width: 200px;
+  .session-logo {
+    width: 184px;
   }
 }
 * {
@@ -1939,9 +1929,6 @@ h2 {
   border-radius: 16px;
   padding: 14px 16px;
   background: var(--popover);
-}
-.product-shell[data-business-brand="session"] .session-logo-window {
-  border-radius: 14px;
 }
 
 /* Public home: team cards that open the guided booking. */

@@ -6,7 +6,7 @@ describe("business-specific visual identity", () => {
     expect(businessBrandForSlug("session-barber-studio")).toMatchObject({
       key: "session",
       name: "Session Barber Studio",
-      logoSource: "/brand/session/session-reference.png",
+      logoSource: "/brand/session/session-logo.png",
     });
   });
   it.each([

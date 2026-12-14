@@ -320,3 +320,25 @@ security definer (57), 3 pruebas unitarias y E2E (API con 23 turnos y paginado
 sin repetidos; ficha a 360px con «Ver turnos anteriores» y cambio de cliente).
 Regresión `--ui` exit 0 con 838 aserciones y 76 escenarios; 476 pruebas
 unitarias, lint, tipos y formato en PASS.
+
+## Logo oficial restaurado (2026-12-13)
+
+Pedido del titular: usar el logo del perfil de Instagram (150×150 px) y
+mejorarlo al máximo sin perder su esencia.
+
+- Sin redibujar ni reinterpretar: se recortó la marca de la imagen oficial y se
+  amplió 4× (512×256 px). SESSION, la tijera y las líneas pasaron por
+  supermuestreo, suavizado y umbral, que da bordes nítidos con las mismas
+  formas. «BARBER STUDIO» mide unos 5 px en el original y un umbral deformaba las
+  letras, así que se amplió en suave para conservarlas fieles. Se eliminaron los
+  halos de la ampliación y el fondo quedó transparente.
+- El fondo del original es exactamente `#121826`, el mismo de la app: ya no se
+  ve el recuadro que dejaba el recorte del afiche.
+- `public/brand/session/session-reference.png` (afiche completo) se retiró: ya no
+  queda publicado por URL. La cabecera usa `session-logo.png` a 220 px (184 px en
+  celular).
+- Limitación: sigue siendo una ampliación de 150 px. Si aparece el archivo del
+  diseñador (SVG o PNG ≥ 1000 px), reemplazarlo directamente.
+
+Regresión `--ui` exit 0 (Brand UI/E2E con el logo nuevo), 476 pruebas unitarias,
+lint, tipos y formato en PASS.

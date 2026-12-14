@@ -8,7 +8,8 @@ export type BusinessBrand = Readonly<{
 const sessionBrand: BusinessBrand = Object.freeze({
   key: "session",
   name: "Session Barber Studio",
-  logoSource: "/brand/session/session-reference.png",
+  // Restored from the official profile logo: white ink on transparency.
+  logoSource: "/brand/session/session-logo.png",
 });
 
 export function businessBrandForSlug(slug?: string): BusinessBrand | undefined {

@@ -182,7 +182,9 @@ Verificación posterior (sólo lectura):
 
 Público (`/b/session-barber-studio`), en celular y escritorio:
 
-- Tema Session con Inter/Lora; logo original; sin pedidos a Google Fonts.
+- Tema Session con Inter/Lora; logo oficial restaurado (`/brand/session/session-logo.png`,
+  fondo transparente) nítido y sin recuadro; `/brand/session/session-reference.png`
+  (el afiche) ya no se publica y debe dar 404; sin pedidos a Google Fonts.
 - «Reservar con …» y «Reservar» por servicio abren la reserva en el paso 3 con
   barbero y servicio elegidos; se ven días y horarios. **No confirmar** una
   reserva salvo autorización específica.

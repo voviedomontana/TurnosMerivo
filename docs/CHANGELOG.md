@@ -1,5 +1,11 @@
 # Registro de cambios de especificación
 
+## 2026-12-13 — Logo oficial de Session restaurado
+
+Logo del perfil oficial ampliado 4× con bordes nítidos y fondo transparente,
+sin redibujar; se integra con el fondo sin recuadro. El afiche completo deja de
+publicarse. Pruebas de marca actualizadas.
+
 ## 2026-12-13 — Historial del cliente
 
 La ficha de cliente muestra historial de turnos y resumen (visitas, ausencias,

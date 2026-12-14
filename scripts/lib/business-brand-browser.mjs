@@ -84,8 +84,8 @@ export async function runBusinessBrandBrowser({
       await expect
         .poll(() =>
           page
-            .locator(".session-logo-source")
-            .evaluate((e) => e.complete && e.naturalWidth === 900),
+            .locator(".session-logo")
+            .evaluate((e) => e.complete && e.naturalWidth === 512),
         )
         .toBe(true);
       assert.ok(!(await page.locator("body").innerText()).includes("50% OFF"));
@@ -265,6 +265,6 @@ export async function runBusinessBrandBrowser({
     `update public.business_settings set public_booking_enabled=false where business_id in ('${themed}','${control}');`,
   );
   console.log(
-    "Brand UI/E2E PASS: Session-only admin/public/manage theme, exact original logo viewport, 390/1280px, button contrast, platform/other-tenant isolation, barber permissions and anonymous denial.",
+    "Brand UI/E2E PASS: Session-only admin/public/manage theme, restored official logo, 390/1280px, button contrast, platform/other-tenant isolation, barber permissions and anonymous denial.",
   );
 }

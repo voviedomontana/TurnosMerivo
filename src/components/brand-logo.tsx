@@ -17,22 +17,15 @@ export function BrandLogo({
         href={href}
         aria-label={`${brand.name}, inicio`}
       >
-        <span
-          className="session-logo-window"
-          role="img"
-          aria-label={brand.name}
-        >
-          <Image
-            className="session-logo-source"
-            src={brand.logoSource}
-            alt=""
-            aria-hidden="true"
-            width={900}
-            height={1600}
-            unoptimized
-            priority={!footer}
-          />
-        </span>
+        <Image
+          className="session-logo"
+          src={brand.logoSource}
+          alt={brand.name}
+          width={512}
+          height={256}
+          unoptimized
+          priority={!footer}
+        />
       </a>
     );
   return (
