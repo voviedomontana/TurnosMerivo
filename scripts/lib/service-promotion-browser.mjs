@@ -171,6 +171,13 @@ export async function runServicePromotionBrowser({
     await expect(
       customer.locator(".service-price strong").first(),
     ).toContainText("22.500");
+    await expect(customer.locator(".promo-panel")).toBeVisible();
+    await expect(customer.locator(".promo-until")).toHaveCount(0);
+    await expect(
+      customer.getByText(
+        /Confirmá antes del|Válido para reservas confirmadas hasta/,
+      ),
+    ).toHaveCount(0);
     await customer.getByRole("radio", { name: "09:00", exact: true }).check();
     await customer
       .getByRole("button", { name: "Continuar", exact: true })
@@ -235,7 +242,9 @@ export async function runServicePromotionBrowser({
       customer.getByText("Promoción vencida. Precio habitual vigente.", {
         exact: true,
       }),
-    ).toBeVisible();
+    ).toHaveCount(0);
+    await expect(customer.locator(".promo-panel")).toHaveCount(0);
+    await expect(customer.locator(".service-price s")).toHaveCount(0);
     await expect(
       customer.locator(".service-price strong").first(),
     ).toContainText("25.000");
@@ -253,7 +262,9 @@ export async function runServicePromotionBrowser({
       `update public.services set promotion_starts_at=clock_timestamp()+interval '1 hour',promotion_ends_at=clock_timestamp()+interval '2 hours' where id='${f.service}';`,
     );
     await customer.reload();
-    await expect(customer.getByText(/Promoción programada:/)).toBeVisible();
+    await expect(customer.getByText(/Promoción programada:/)).toHaveCount(0);
+    await expect(customer.locator(".promo-panel")).toHaveCount(0);
+    await expect(customer.locator(".service-price s")).toHaveCount(0);
     await expect(
       customer.locator(".service-price strong").first(),
     ).toContainText("25.000");
@@ -283,7 +294,7 @@ export async function runServicePromotionBrowser({
       customer.getByText("Promoción vencida. Precio habitual vigente.", {
         exact: true,
       }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     const proof = await call("/challenge", { purpose: "create", resource: id });
     assert.equal(proof.status, 200);
     const rejected = await call(

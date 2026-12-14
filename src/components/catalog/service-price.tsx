@@ -3,7 +3,6 @@ import type { ServicePricing } from "@/modules/services/promotions";
 export function ServicePrice({
   price,
   pricing,
-  timezone,
   compact = false,
 }: {
   price: number;
@@ -17,12 +16,6 @@ export function ServicePrice({
       style: "currency",
       currency: "ARS",
     }).format(cents / 100);
-  const date = (value: string) =>
-    new Intl.DateTimeFormat("es-AR", {
-      timeZone: timezone,
-      dateStyle: "short",
-      timeStyle: "short",
-    }).format(new Date(value));
   const active = pricing?.promotion_state === "active";
   return (
     <div className="service-price" aria-label="Precio del servicio">
@@ -32,23 +25,8 @@ export function ServicePrice({
         </span>
       )}
       <strong>{money(pricing?.price_cents ?? price)}</strong>
-      {!compact && pricing?.promotion_state === "scheduled" && (
-        <p className="field-hint">
-          Promoción programada: {money(pricing.promotion_price_cents!)} ·{" "}
-          {date(pricing.promotion_starts_at!)} a{" "}
-          {date(pricing.promotion_ends_at!)} ({timezone}). Aplica al confirmar.
-        </p>
-      )}
       {!compact && active && (
-        <p className="field-hint">
-          Confirmá antes del {date(pricing.promotion_ends_at!)} ({timezone}).
-          Conservás el precio reservado.
-        </p>
-      )}
-      {!compact && pricing?.promotion_state === "expired" && (
-        <p className="field-hint">
-          Promoción vencida. Precio habitual vigente.
-        </p>
+        <p className="field-hint">Conservás el precio reservado.</p>
       )}
     </div>
   );

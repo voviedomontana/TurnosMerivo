@@ -1,9 +1,8 @@
 import type { PublicCatalog } from "@/modules/businesses/public-catalog";
 
 // Shown only while the catalog itself reports an active promotion: the copy is
-// derived from real prices and end times, never from campaign material.
+// derived from real prices, never from campaign material.
 export function PublicPromotion({ catalog }: { catalog: PublicCatalog }) {
-  const timezone = catalog.business.timezone;
   const seen = new Set<string>();
   const items = catalog.professionals.flatMap((p) =>
     p.services.flatMap((s) => {
@@ -19,18 +18,6 @@ export function PublicPromotion({ catalog }: { catalog: PublicCatalog }) {
       style: "currency",
       currency: "ARS",
     }).format(cents / 100);
-  const ends = items
-    .map((i) => i.pricing.promotion_ends_at)
-    .filter((v): v is string => Boolean(v))
-    .sort()[0];
-  const until =
-    ends &&
-    new Intl.DateTimeFormat("es-AR", {
-      timeZone: timezone,
-      dateStyle: "full",
-      timeStyle: "short",
-      hourCycle: "h23",
-    }).format(new Date(ends));
   return (
     <section className="promo-panel" aria-labelledby="promo-title">
       <p className="promo-kicker">Promoción vigente</p>
@@ -46,11 +33,6 @@ export function PublicPromotion({ catalog }: { catalog: PublicCatalog }) {
           </li>
         ))}
       </ul>
-      {until && (
-        <p className="promo-until">
-          Válido para reservas confirmadas hasta el {until} ({timezone}).
-        </p>
-      )}
     </section>
   );
 }
