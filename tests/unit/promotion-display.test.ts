@@ -58,8 +58,8 @@ function catalog(state: ServicePricing["promotion_state"]): PublicCatalog {
 }
 
 const inactive = ["none", "scheduled", "expired", "override"] as const;
-const timelineCopy =
-  /vencida|programada|habitual vigente|Confirmá antes|hasta el|2034|23:45/i;
+const inactiveCopy = /vencida|programada|habitual vigente/i;
+const availabilityCopy = /Disponible hasta el|2034|20:45/i;
 
 describe("promotion display", () => {
   it.each(inactive)("shows just the effective price for %s", (state) => {
@@ -72,12 +72,13 @@ describe("promotion display", () => {
     );
     expect(html).toContain("25.000,00");
     expect(html).not.toMatch(/promoción/i);
-    expect(html).not.toMatch(timelineCopy);
+    expect(html).not.toMatch(inactiveCopy);
+    expect(html).not.toMatch(availabilityCopy);
     expect(html).not.toContain("<s>");
   });
 
   it.each([false, true])(
-    "keeps active prices and promotion label without a deadline (compact=%s)",
+    "shows active availability in the business timezone unless compact (compact=%s)",
     (compact) => {
       const html = renderToStaticMarkup(
         createElement(ServicePrice, {
@@ -90,7 +91,16 @@ describe("promotion display", () => {
       expect(html).toContain("Promoción");
       expect(html).toContain("22.500,00");
       expect(html).toMatch(/<s>[^<]*25\.000,00<\/s>/);
-      expect(html).not.toMatch(timelineCopy);
+      expect(html).not.toMatch(inactiveCopy);
+      if (compact) {
+        expect(html).not.toMatch(availabilityCopy);
+      } else {
+        expect(html).toContain("Disponible hasta el");
+        expect(html).toContain("2034");
+        expect(html).toContain("20:45");
+        expect(html).toContain("hora del local");
+        expect(html).not.toContain("23:45");
+      }
     },
   );
 
@@ -113,7 +123,7 @@ describe("promotion display", () => {
     ).toBe("");
   });
 
-  it("advertises active discounts without an expiration date", () => {
+  it("shows the availability deadline for an active promotion", () => {
     const html = renderToStaticMarkup(
       createElement(PublicPromotion, { catalog: catalog("active") }),
     );
@@ -121,7 +131,31 @@ describe("promotion display", () => {
     expect(html).toContain("Synthetic cut");
     expect(html).toContain("22.500,00");
     expect(html).toContain("25.000,00");
-    expect(html).not.toMatch(timelineCopy);
-    expect(html).not.toContain("promo-until");
+    expect(html).not.toMatch(inactiveCopy);
+    expect(html).toContain("Disponible hasta el");
+    expect(html).toContain("2034");
+    expect(html).toContain("20:45");
+    expect(html).toContain("hora del local");
+    expect(html).not.toContain("23:45");
+  });
+
+  it("shows each service's deadline instead of one shared campaign deadline", () => {
+    const mixed = catalog("active");
+    const first = mixed.professionals[0].services[0];
+    mixed.professionals[0].services.push({
+      ...first,
+      id: "90000000-0000-4000-8000-000000000004",
+      name: "Synthetic second cut",
+      pricing: {
+        ...pricing("active"),
+        promotion_ends_at: "2034-07-25T21:30:00Z",
+      },
+    });
+    const html = renderToStaticMarkup(
+      createElement(PublicPromotion, { catalog: mixed }),
+    );
+    expect(html.match(/Disponible hasta el/g)).toHaveLength(2);
+    expect(html).toContain("20:45");
+    expect(html).toContain("18:30");
   });
 });

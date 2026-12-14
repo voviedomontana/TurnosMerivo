@@ -1,8 +1,15 @@
 import type { PublicCatalog } from "@/modules/businesses/public-catalog";
 
 // Shown only while the catalog itself reports an active promotion: the copy is
-// derived from real prices, never from campaign material.
+// derived from real prices and each service's end time, never campaign material.
 export function PublicPromotion({ catalog }: { catalog: PublicCatalog }) {
+  const date = (value: string) =>
+    new Intl.DateTimeFormat("es-AR", {
+      timeZone: catalog.business.timezone,
+      dateStyle: "medium",
+      timeStyle: "short",
+      hourCycle: "h23",
+    }).format(new Date(value));
   const seen = new Set<string>();
   const items = catalog.professionals.flatMap((p) =>
     p.services.flatMap((s) => {
@@ -25,7 +32,15 @@ export function PublicPromotion({ catalog }: { catalog: PublicCatalog }) {
       <ul>
         {items.map((i) => (
           <li key={i.id}>
-            <span>{i.name}</span>
+            <div>
+              <span>{i.name}</span>
+              {i.pricing.promotion_ends_at && (
+                <p className="promo-until">
+                  Disponible hasta el {date(i.pricing.promotion_ends_at)} (hora
+                  del local).
+                </p>
+              )}
+            </div>
             <span>
               <s>{money(i.pricing.regular_price_cents)}</s>{" "}
               <strong>{money(i.pricing.price_cents)}</strong>

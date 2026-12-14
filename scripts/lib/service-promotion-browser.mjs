@@ -172,7 +172,17 @@ export async function runServicePromotionBrowser({
       customer.locator(".service-price strong").first(),
     ).toContainText("22.500");
     await expect(customer.locator(".promo-panel")).toBeVisible();
-    await expect(customer.locator(".promo-until")).toHaveCount(0);
+    await expect(customer.locator(".promo-until")).toContainText(
+      "Disponible hasta el",
+    );
+    await expect(customer.locator(".promo-until")).toContainText(
+      new Intl.DateTimeFormat("es-AR", {
+        timeZone: "America/Argentina/Buenos_Aires",
+        dateStyle: "medium",
+        timeStyle: "short",
+        hourCycle: "h23",
+      }).format(new Date(end)),
+    );
     await expect(
       customer.getByText(
         /Confirmá antes del|Válido para reservas confirmadas hasta/,
