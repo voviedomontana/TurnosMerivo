@@ -1916,6 +1916,14 @@ h2 {
   :is(.choice-card, .day-chip, .slot-chip) {
   background: var(--card);
 }
+/* Keep the selected state visible over the Session surfaces above. */
+.product-shell[data-business-brand="session"] .choice-card:has(input:checked) {
+  background: var(--secondary);
+}
+.product-shell[data-business-brand="session"]
+  :is(.day-chip, .slot-chip):has(input:checked) {
+  background: var(--primary);
+}
 .product-shell[data-business-brand="session"] .booking-summary {
   border-radius: 22px;
 }

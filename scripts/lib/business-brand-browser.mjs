@@ -214,6 +214,64 @@ export async function runBusinessBrandBrowser({
     ).toBeVisible();
     await expect(page.locator("#equipo")).toHaveCount(0);
     await expect(page.locator(".team-service-book")).toHaveCount(0);
+    // Session guided booking with real hours, in Session colors.
+    const plan = randomUUID();
+    sql(`update app.public_booking_runtime set disposable=true;
+      update public.business_settings set min_notice_minutes=0,privacy_policy_version='test-notice-v1' where business_id='${themed}';
+      insert into public.staff_working_plans(id,business_id,staff_member_id,effective_from,created_by) values('${plan}','${themed}','${staff}',(clock_timestamp() at time zone 'America/Argentina/Buenos_Aires')::date,'${users[0].id}');
+      insert into public.working_hours(business_id,plan_id,position,weekday,start_minute,end_minute) select '${themed}','${plan}',n,n,720,1200 from generate_series(1,7)n;`);
+    try {
+      const day = sql(
+        "select ((clock_timestamp() at time zone 'America/Argentina/Buenos_Aires')::date+1)::text",
+      );
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${origin}/b/${slug}`);
+      await page.screenshot({
+        path: path.resolve("test-results/session-booking-home-390.png"),
+      });
+      await page
+        .getByRole("button", {
+          name: "Reservar Servicio de prueba con Profesional de marca de prueba",
+          exact: true,
+        })
+        .click();
+      await page.getByLabel("Fecha pública", { exact: true }).fill(day);
+      const slot = page.getByRole("radio", { name: "12:00", exact: true });
+      await expect(slot).toBeVisible();
+      // The chosen day keeps a readable selected state in Session colors.
+      const chosen = page.locator(".day-chip:has(input:checked)");
+      assert.equal(
+        await chosen.evaluate((el) => getComputedStyle(el).backgroundColor),
+        "rgb(232, 233, 227)",
+      );
+      await slot.check();
+      await expect(page.locator(".slot-chip:has(input:checked)")).toHaveCSS(
+        "background-color",
+        "rgb(232, 233, 227)",
+      );
+      await page
+        .locator(".week-nav")
+        .evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.screenshot({
+        path: path.resolve("test-results/session-booking-step3-390.png"),
+      });
+      await page
+        .getByRole("button", { name: "Continuar", exact: true })
+        .click();
+      await expect(page.getByLabel("Nombre", { exact: true })).toBeVisible();
+      await page.locator(".booking-steps").scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: path.resolve("test-results/session-booking-step4-390.png"),
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      );
+    } finally {
+      sql(`update app.public_booking_runtime set disposable=false;
+`);
+    }
     assert.equal(publicErrors, 0);
   } finally {
     await anonymous.close();

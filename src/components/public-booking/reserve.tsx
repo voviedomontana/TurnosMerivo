@@ -666,7 +666,9 @@ export function PublicReserve({
                 ) : null}
                 <Button
                   type="button"
-                  className="booking-next"
+                  // Pinned to the screen bottom only once a time is chosen, so
+                  // the disabled button never covers the date picker.
+                  className={slot ? "booking-next" : undefined}
                   disabled={!slot}
                   onClick={() => setStep(4)}
                 >
