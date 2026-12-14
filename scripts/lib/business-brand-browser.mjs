@@ -4,6 +4,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
+import { runBookingBadgeBrowser } from "./booking-badge-browser.mjs";
 
 function contrast(a, b) {
   const luminance = (color) => {
@@ -268,6 +269,7 @@ export async function runBusinessBrandBrowser({
           () => document.documentElement.scrollWidth <= window.innerWidth,
         ),
       );
+      await runBookingBadgeBrowser({ page, origin, slug, day });
     } finally {
       sql(`update app.public_booking_runtime set disposable=false;
 `);

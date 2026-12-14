@@ -1809,6 +1809,25 @@ h2 {
   box-shadow: 0 8px 24px var(--card-shadow, rgb(0 0 0 / 0.3));
 }
 
+/* Keep Session's mobile booking controls above the provider's floating badge.
+   Preserve the badge and reserve room for focus/scroll and device safe areas. */
+@media (max-width: 480px) {
+  .product-shell[data-business-brand="session"] .booking {
+    --booking-overlay-clearance: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+  .product-shell[data-business-brand="session"] .booking-form {
+    padding-block-end: var(--booking-overlay-clearance);
+  }
+  .product-shell[data-business-brand="session"]
+    .booking
+    :is(button, input, summary) {
+    scroll-margin-block-end: calc(var(--booking-overlay-clearance) + 16px);
+  }
+  .product-shell[data-business-brand="session"] .booking-next {
+    bottom: var(--booking-overlay-clearance);
+  }
+}
+
 /* Session visual parity with the approved interactive prototype (2026-12-13).
    Scoped to the Session business profile only; never a platform theme. */
 .product-shell[data-business-brand="session"] {
