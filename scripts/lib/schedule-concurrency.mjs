@@ -204,6 +204,8 @@ export async function runScheduleConcurrency({ sql, dbName, prefix }) {
       barberMember = randomUUID();
     sql(`insert into auth.users(id,email,email_confirmed_at) values('${barber}','own-${barber}@example.test',now());
       insert into public.business_members(id,business_id,user_id,role) values('${barberMember}','${b}','${barber}','barber');
+      insert into public.business_settings(business_id,barber_can_edit_availability) values('${b}',true)
+        on conflict(business_id) do update set barber_can_edit_availability=true;
       update public.staff_members set member_id='${barberMember}' where id='${staff}';`);
     const ownClaims = claims(barber).replace('"aal2"', '"aal1"');
     const currentVersion = () =>

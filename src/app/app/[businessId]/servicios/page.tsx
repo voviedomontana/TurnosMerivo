@@ -24,8 +24,8 @@ export default async function ServicesPage({
   return (
     <>
       <PricingBoundary prices={catalog.services.map((s) => s.pricing)} />
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
+      <Link className="back-link" href={`/app/${businessId}/negocio`}>
+        ← Negocio
       </Link>
       <section className="product-title">
         <p className="product-eyebrow">CATÁLOGO MERIVO</p>
@@ -35,9 +35,6 @@ export default async function ServicesPage({
         <p>Definí qué ofrecés, sus precios y el tiempo de cada atención.</p>
       </section>
       <nav className="catalog-nav" aria-label="Catálogo">
-        <Link className="back-link" href={`/app/${businessId}/profesionales`}>
-          Ver profesionales →
-        </Link>
         <Link
           className="back-link"
           href={`/app/${businessId}/servicios${archived ? "" : "?archivados=1"}`}

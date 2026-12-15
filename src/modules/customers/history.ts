@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { attendanceStatus } from "@/modules/attendance/schemas";
 
 const instant = z.iso.datetime({ offset: true });
 const count = z.number().int().nonnegative();
@@ -11,7 +10,13 @@ const historyItem = z.object({
   service_name: z.string(),
   staff_name: z.string(),
   price_cents: z.number().int().nonnegative(),
-  attendance: attendanceStatus,
+  attendance: z.enum([
+    "unmarked",
+    "arrived",
+    "in_service",
+    "completed",
+    "absent",
+  ]),
 });
 export type CustomerHistoryItem = z.infer<typeof historyItem>;
 

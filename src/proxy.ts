@@ -38,10 +38,7 @@ export const config = {
     "/app/:path*",
     "/login",
     "/seguridad",
-    "/invitaciones",
-    "/auth/:path*",
-    "/api/v1/me",
+    "/consola",
     "/api/v1/businesses/:path*",
-    "/api/v1/invitations/:path*",
   ],
 };

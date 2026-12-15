@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { DayStats } from "@/components/appointments/day-view";
-import { shortDay } from "@/components/appointments/day-view-helpers";
+import { DayStats } from "@/components/ui/day-stats";
+import { shortDay } from "@/modules/calendar/time";
 import type { BusinessReport as Report } from "@/modules/reports/schemas";
 import {
   addDays,

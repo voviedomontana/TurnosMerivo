@@ -21,20 +21,19 @@ export default async function ProfessionalsPage({
     visible = catalog.staff.filter((s) => Boolean(s.deleted_at) === archived);
   return (
     <>
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
+      <Link className="back-link" href={`/app/${businessId}/negocio`}>
+        ← Negocio
       </Link>
       <section className="product-title">
-        <p className="product-eyebrow">QUIÉNES ATIENDEN</p>
         <h1>
-          Profesionales<span>.</span>
+          Equipo<span>.</span>
         </h1>
-        <p>Organizá los perfiles y los servicios que realiza cada persona.</p>
+        <p>
+          Los barberos del negocio y los servicios que hace cada uno. Los
+          usuarios para ingresar los crea el propietario.
+        </p>
       </section>
       <nav className="catalog-nav" aria-label="Catálogo">
-        <Link className="back-link" href={`/app/${businessId}/servicios`}>
-          Ver servicios →
-        </Link>
         <Link
           className="back-link"
           href={`/app/${businessId}/profesionales${archived ? "" : "?archivados=1"}`}

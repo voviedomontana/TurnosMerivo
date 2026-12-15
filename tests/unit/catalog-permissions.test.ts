@@ -12,10 +12,10 @@ describe("approved catalog permissions", () => {
       };
       it(`${role}/${aal} catalog read and write boundary`, () => {
         expect(can(actor, "catalog:read", { businessId: "a" })).toBe(
-          role === "barber" || aal === "aal2",
+          role !== "owner" || aal === "aal2",
         );
         expect(can(actor, "catalog:write", { businessId: "a" })).toBe(
-          role !== "barber" && aal === "aal2",
+          role === "admin" || (role === "owner" && aal === "aal2"),
         );
         expect(can(actor, "catalog:read", { businessId: "b" })).toBe(false);
         expect(

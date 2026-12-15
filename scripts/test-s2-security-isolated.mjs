@@ -351,6 +351,11 @@ try {
     total += count;
     console.log(`${file}: ${count} assertions passed (rolled back).`);
   }
+  // V2 reserves access changes for the platform owner (simple_operations.test.sql).
+  // The older membership scenarios below still verify locks, replay and TTL.
+  sql(
+    "alter table public.business_members disable trigger member_access_guard;",
+  );
   stage = "service promotion independent connections";
   const promotionCases = await runServicePromotionConcurrency({
     sql,
@@ -699,9 +704,6 @@ try {
     member,
     call,
     ui: process.argv.includes("--ui"),
-    recoveryHarness: (
-      await import("./lib/auth-recovery-browser.mjs")
-    ).createRecoveryHarness({ auth, call, jwtSecret, sql }),
   });
   stage = "A-M06 HTTP retention integration";
   await runAm06Integration({ sql, rest, users, call });

@@ -128,8 +128,8 @@ export async function runPrivateReviewBrowser({
     checkpoint = "administration only and escaped text";
     const inbox = await admin.newPage();
     inbox.on("pageerror", () => errors++);
-    await inbox.goto(`${origin}/app/${f.b}`);
-    await inbox.getByRole("link", { name: /Reseñas privadas/ }).click();
+    await inbox.goto(`${origin}/app/${f.b}/negocio`);
+    await inbox.getByRole("link", { name: /^Reseñas/ }).click();
     await expect(
       inbox.getByRole("heading", { name: "Reseñas privadas." }),
     ).toBeVisible();

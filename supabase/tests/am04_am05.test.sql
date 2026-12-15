@@ -1,6 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
+-- Legacy membership engine: V2 blocks admins from granting access (see simple_operations).
+alter table public.business_members disable trigger member_access_guard;
 select no_plan();
 insert into auth.users(id,email,email_confirmed_at) values
  ('05000000-0000-4000-8000-000000000001','trace-owner@example.test',now()),
@@ -75,7 +77,7 @@ select throws_ok(format('select api.list_members_page(%L,50,%L)','15000000-0000-
  ) v(value);
 select throws_ok($$select api.list_members_page('15000000-0000-4000-8000-000000000002',50,'bad')$$,'PT404','NOT_FOUND','tenant authorization precedes cursor details');
 set local "request.jwt.claims"='{"aal":"aal1"}';
-select throws_ok($$select api.list_members_page('15000000-0000-4000-8000-000000000001')$$,'PT403','MFA_REQUIRED','each page enforces MFA');
+select lives_ok($$select api.list_members_page('15000000-0000-4000-8000-000000000001')$$,'V2: admins need no authenticator');
 set local "request.jwt.claims"='{"aal":"aal2"}';
 set local "request.headers"='{"x-request-id":"45000000-0000-4000-8000-000000000001"}';
 select is(api.update_member('15000000-0000-4000-8000-000000000001','25000000-0000-4000-8000-000000000003','barber','suspended','35000000-0000-4000-8000-000000000001',1)->>'version','2','traced update succeeds');

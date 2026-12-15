@@ -11,6 +11,25 @@ aplicables según su tabla de sprints, el doc 14 y el informe de consolidación.
 Las recomendaciones P-xx no quedan aprobadas automáticamente por esta edición. La instrucción explícita del usuario prevalece sobre
 el roadmap; registrar diferencias sin sobrescribir documentación técnica aprobada.
 
+## Versión 2 (2026-12-15)
+
+Refactor pedido por el usuario: operación lo más simple posible. Prevalece sobre
+los documentos 01–14 y los diseños de sprint donde difieran.
+
+- El Propietario (`platform_admins`) maneja usuarios, contraseñas, autenticador y
+  accesos de todos los negocios en `/consola`. No se envían mails de alta ni de
+  recuperación. El administrador no otorga accesos; gestiona su barbería.
+- MFA TOTP obligatorio sólo para el Propietario (rol `owner` o `platform_admins`),
+  también en la base. Administradores y barberos entran con email y contraseña.
+  Reemplaza las menciones anteriores a «administradores con MFA».
+- Agenda única: calendario con una columna por barbero (`modules/calendar`).
+- Asistencia con fecha y hora reales de llegada; barbero y administración la marcan.
+- El barbero propone horarios y el administrador aprueba (`modules/hours`), salvo
+  que desactive esa aprobación.
+- Punto de retorno: etiqueta `pre-v2`. Activación y vuelta atrás: docs/V2_GUIA.md.
+- Pruebas: `npm run test:v2` (base descartable y recorrido por roles) y
+  `npm run test:regression` (concurrencia, reserva pública y pantallas conservadas).
+
 ## Arquitectura
 
 - Monolito modular: dependencias `app → modules → lib`.

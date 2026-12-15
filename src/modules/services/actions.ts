@@ -92,6 +92,11 @@ export async function saveServiceAction(
       sort_order: Number(form.get("sort_order")),
     });
     await write(form, "service", data, trace);
+    if (form.get("action") === "create" && form.get("whole_team") === "on")
+      await rpc("assign_service_to_team", {
+        p_business_id: form.get("businessId"),
+        p_service_id: form.get("id"),
+      });
     return { message: "Servicio guardado.", success: true, request_id: trace };
   } catch (error) {
     return { message: catalogMessage(error), request_id: trace };

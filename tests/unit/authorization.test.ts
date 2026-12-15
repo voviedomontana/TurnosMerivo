@@ -31,22 +31,17 @@ describe("business permission boundary", () => {
       ).toBe(false);
     },
   );
-  it("requires MFA for owner and admin even on reads", () => {
-    for (const role of ["owner", "admin"] as const) {
+  it("requires MFA only for the owner, even on reads", () => {
+    for (const action of ["members:read", "business:enter"] as const)
       expect(
-        can(actor(role, "aal1"), "members:read", { businessId: "business-a" }),
+        can(actor("owner", "aal1"), action, { businessId: "business-a" }),
       ).toBe(false);
+    for (const role of ["admin", "barber"] as const)
       expect(
         can(actor(role, "aal1"), "business:enter", {
           businessId: "business-a",
         }),
-      ).toBe(false);
-    }
-    expect(
-      can(actor("barber", "aal1"), "business:enter", {
-        businessId: "business-a",
-      }),
-    ).toBe(true);
+      ).toBe(true);
   });
   it("denies anonymous and barber membership management", () => {
     expect(can(null, "members:read", { businessId: "business-a" })).toBe(false);

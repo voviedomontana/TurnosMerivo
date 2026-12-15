@@ -1,13 +1,11 @@
 # TurnosMerivo
 
-Base de una plataforma SaaS de gestión de turnos para barberías. Comienza con una
-barbería y una organización modular preparada para evolucionar a múltiples negocios
-independientes. **Estado: acceso y permisos del Sprint 2 implementados localmente.**
-Negocios/settings con RLS, login, MFA TOTP y gestión de miembros por negocio.
+Gestión de turnos para barberías. **Versión 2**: calendario con una columna por
+barbero, consola del Propietario para todos los usuarios y negocios, asistencia con
+hora de llegada y horarios que el barbero propone y el administrador aprueba.
 
-La landing está en español argentino, es responsive y funciona sin Supabase.
-La aplicación tiene ingreso, selector de negocio, seguridad y equipo; la agenda,
-los servicios y las reservas pertenecen a las próximas etapas.
+Uso, activación y vuelta atrás: [guía de la versión 2](docs/V2_GUIA.md).
+Las secciones de sprints conservan la historia del proyecto.
 
 ## Stack y requisitos
 
@@ -50,10 +48,8 @@ npm run auth:bootstrap-local
 npm run dev
 ```
 
-Bootstrap pregunta el negocio y el primer email; no genera contraseñas en logs.
-Abrí Mailpit en http://127.0.0.1:54324, confirmá el código en `/auth/alta`,
-definí tu contraseña y configurá MFA. No envía email a Internet.
-Si ya existe un propietario no lo reemplaza; no ejecutar bootstrap para invitar al equipo.
+Las cuentas del equipo se crean en `/consola`, sin mails. Si ya existe un
+propietario, bootstrap no lo reemplaza.
 
 La variante P-01/P-07 fue aprobada explícitamente: users/business_members mínimos
 para probar aislamiento sin login, app_server restringido y carpetas actuales.
@@ -137,6 +133,7 @@ Este último comando elimina los datos de la base local.
 | `npm run format:check` | Verificar formato.                                          |
 | `npm run test`         | Tests unitarios con Vitest.                                 |
 | `npm run test:watch`   | Tests en modo watch.                                        |
+| `npm run test:v2`      | Base descartable (Docker) y recorrido completo por roles.   |
 | `npm run test:e2e`     | Build + servidor aislado + smoke desktop/móvil en Chromium. |
 
 Antes del primer E2E ejecutar `npx playwright install chromium`. En Linux CI se

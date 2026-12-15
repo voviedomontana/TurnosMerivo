@@ -3,6 +3,8 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 -- Harness-only access to pgTAP, rolled back below; not an application grant.
 grant usage on schema extensions to app_server;
+-- Legacy membership engine: V2 blocks admins from granting access (see simple_operations).
+alter table public.business_members disable trigger member_access_guard;
 select no_plan();
 
 select has_table('public', 'businesses', 'tenant root exists');
@@ -148,7 +150,7 @@ select ok(not exists (
   where has_table_privilege('authenticated', 'public.' || t, 'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
 ), 'session table privileges are read-only across every base table');
 select is((select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname in ('app','api','app_internal') and p.prosecdef), 57::bigint, 'the reviewed capabilities include the read-only production gate, staff notices, business reports and customer history');
+ where n.nspname in ('app','api','app_internal') and p.prosecdef), 80::bigint, 'the reviewed capabilities include the V2 console, calendar and hours, the read-only production gate, staff notices, business reports and customer history');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname in ('app','api','app_internal') and p.proowner <> 'postgres'::regrole), 'application functions retain their reviewed owner');
 

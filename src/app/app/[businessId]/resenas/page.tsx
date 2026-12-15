@@ -22,8 +22,8 @@ export default async function ReviewsPage({
   }
   return (
     <>
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
+      <Link className="back-link" href={`/app/${businessId}/negocio`}>
+        ← Negocio
       </Link>
       <section className="product-title">
         <p className="product-eyebrow">ESCUCHÁ A TUS CLIENTES</p>

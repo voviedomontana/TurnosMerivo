@@ -28,7 +28,8 @@ export function can(
   resource: Resource,
 ): boolean {
   if (!actor?.active || actor.businessId !== resource.businessId) return false;
-  if (actor.role !== "barber" && actor.aal !== "aal2") return false;
+  // Only owners need the authenticator; the database enforces the same rule.
+  if (actor.role === "owner" && actor.aal !== "aal2") return false;
   if (action === "business:enter" || action === "catalog:read") return true;
   if (actor.role === "barber") return false;
   if (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Lora } from "next/font/google";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import "./globals.css";
+import "./staff.css";
 
 // Self-hosted at build time; only the Session business theme references them,
 // so other tenants and the platform keep their own typography.

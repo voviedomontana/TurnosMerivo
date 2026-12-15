@@ -24,7 +24,12 @@ export async function bootstrapLocalOwner(input) {
     process.env.SUPABASE_AUTH_ADMIN_KEY,
     { auth: { persistSession: false, autoRefreshToken: false } },
   ).auth.admin;
-  const { data, error } = await admin.inviteUserByEmail(email);
+  const password = z.string().min(10).max(128).parse(input.password);
+  const { data, error } = await admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
   if (error || !data.user) throw new Error();
   const userId = z.uuid().parse(data.user.id);
   const literal = (value) => `'${value.replaceAll("'", "''")}'`;
@@ -51,6 +56,9 @@ export async function bootstrapLocalOwner(input) {
           raise exception 'Owner already configured';
         end if;
         insert into public.business_members(business_id,user_id,role,status) values(v_business,'${userId}','owner','active');
+        if not exists(select 1 from public.platform_admins) then
+          insert into public.platform_admins(user_id) values('${userId}');
+        end if;
       end $$; commit;`,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
@@ -66,13 +74,14 @@ if (
     const slug = await prompt.question("Slug del negocio: ");
     const name = await prompt.question("Nombre del negocio: ");
     const email = await prompt.question("Email del primer propietario: ");
-    await bootstrapLocalOwner({ slug, name, email });
+    const password = await prompt.question("Contraseña (mínimo 10): ");
+    await bootstrapLocalOwner({ slug, name, email, password });
     console.log(
-      "Owner bootstrap completed locally. Open Mailpit at http://127.0.0.1:54324 and activate the account at /auth/alta; set a password and verify MFA.",
+      "Owner bootstrap completed locally. Sign in at /login and set up the authenticator.",
     );
   } catch {
     console.error(
-      "Bootstrap not completed. Check input, local Auth, and whether an owner already exists. An Auth invite may have been sent; no existing owner is changed.",
+      "Bootstrap not completed. Check input, local Auth, and whether an owner already exists. The Auth account may have been created; no existing owner is changed.",
     );
     process.exitCode = 1;
   } finally {

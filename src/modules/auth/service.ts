@@ -1,26 +1,12 @@
 import "server-only";
 import { z } from "zod";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import {
-  meSchema,
-  memberSchema,
-  memberPageInputSchema,
-  memberPageSchema,
-} from "./schemas";
+import { meSchema, memberSchema } from "./schemas";
 
 export class AccessError extends Error {
   constructor(
     public readonly code: string,
     public readonly status: number,
-    public readonly conflicts?: {
-      appointments: {
-        id: string;
-        staff_id: string;
-        starts_at: string;
-        ends_at: string;
-      }[];
-      has_more: boolean;
-    },
   ) {
     super(code);
   }
@@ -45,33 +31,6 @@ export async function rpc(
   if (error) {
     const status = /^PT(400|401|403|404|409|412|428)$/.exec(error.code)?.[1];
     if (status) {
-      // Only this named domain error has an allowlisted, non-PII data projection.
-      if (error.code === "PT409" && error.message === "APPOINTMENTS_AFFECTED") {
-        let conflicts: AccessError["conflicts"];
-        try {
-          conflicts = z
-            .object({
-              appointments: z
-                .array(
-                  z
-                    .object({
-                      id: z.uuid(),
-                      staff_id: z.uuid(),
-                      starts_at: z.iso.datetime({ offset: true }),
-                      ends_at: z.iso.datetime({ offset: true }),
-                    })
-                    .strict(),
-                )
-                .max(20),
-              has_more: z.boolean(),
-            })
-            .strict()
-            .parse(JSON.parse(error.details ?? ""));
-        } catch {
-          /* Never expose unvalidated PostgreSQL details. */
-        }
-        throw new AccessError(error.message, 409, conflicts);
-      }
       throw new AccessError(error.message, Number(status));
     }
     if (error.code === "23514") throw new AccessError("INTERNAL_ERROR", 500);
@@ -101,29 +60,6 @@ export async function listMembers(
       ),
     );
 }
-export async function listMembersPage(
-  businessId: string,
-  options: { limit?: unknown; cursor?: unknown } = {},
-  bearer?: string,
-  requestId?: string,
-) {
-  const client = await sessionClient(bearer, requestId);
-  const parsed = memberPageInputSchema.safeParse(options);
-  if (!parsed.success) throw new AccessError("VALIDATION_ERROR", 400);
-  return memberPageSchema.parse(
-    await rpc(
-      "list_members_page",
-      {
-        p_business_id: businessId,
-        p_limit: parsed.data.limit,
-        p_cursor: parsed.data.cursor ?? null,
-      },
-      bearer,
-      client,
-      requestId,
-    ),
-  );
-}
 export async function getAal() {
   const client = await sessionClient();
   const { data, error } =
@@ -134,16 +70,15 @@ export async function getAal() {
 export const accessMessages: Record<string, string> = {
   INTERNAL_ERROR: "No pudimos completar la operación.",
   UNAVAILABLE:
-    "El acceso no está disponible. Revisá la conexión local e intentá nuevamente.",
+    "El servicio no está disponible en este momento. Intentá nuevamente.",
   UNAUTHENTICATED: "Ingresá con tu cuenta para continuar.",
-  MFA_REQUIRED: "Verificá tu segundo factor para continuar.",
+  MFA_REQUIRED: "Verificá tu autenticador para continuar.",
   FORBIDDEN: "Tu cuenta no tiene permiso para esta operación.",
-  NOT_FOUND: "El recurso o la invitación no está disponible.",
+  NOT_FOUND: "No encontramos ese registro.",
   LAST_OWNER: "No se puede quitar al último propietario activo.",
-  DUPLICATE_RESOURCE:
-    "Esta persona ya tiene una membresía o invitación en el negocio.",
+  DUPLICATE_RESOURCE: "Ese registro ya existe.",
   PRECONDITION_FAILED:
-    "La membresía cambió. Actualizá la página antes de volver a editar.",
+    "El registro cambió. Actualizá la página antes de volver a editar.",
   PRECONDITION_REQUIRED: "Actualizá la página para obtener la versión vigente.",
   IDEMPOTENCY_KEY_REUSED:
     "La solicitud ya se usó con otros datos. Actualizá la página.",

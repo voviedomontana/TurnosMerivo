@@ -3,6 +3,8 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 -- Test harness only; rolled back with all fixtures.
 grant usage on schema extensions to app_server;
+-- Legacy membership engine: V2 blocks admins from granting access (see simple_operations).
+alter table public.business_members disable trigger member_access_guard;
 select no_plan();
 
 insert into auth.users(id,email,email_confirmed_at) values
@@ -38,7 +40,7 @@ select ok(not exists (
 ),'no alternate application view exposes private tables');
 select set_eq($$select p.proname::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  where n.nspname='api' and has_function_privilege('authenticated',p.oid,'EXECUTE')$$,
- $$values ('me'),('list_members'),('invite_member'),('update_member'),('accept_invitation'),('manage_invitation'),('read_business_private'),('prepare_member_auth_invite'),('list_members_page'),('write_catalog'),('list_catalog'),('write_customer'),('read_customer'),('list_customers_page'),('list_schedule_staff'),('read_schedule'),('read_calendar_control'),('write_schedule'),('schedule_preview_source'),('manage_appointment'),('read_appointment'),('list_appointments_page'),('appointment_preview_source'),('read_attendance'),('mark_attendance'),('list_attendance_page'),('list_private_reviews_page'),('list_staff_notices'),('staff_notice_unread_count'),('mark_staff_notices_read'),('business_report'),('customer_history')$$,
+ $$values ('platform_overview'),('platform_save_business'),('platform_save_user'),('platform_set_public'),('platform_set_access'),('calendar'),('calendar_customers'),('calendar_book'),('calendar_move'),('calendar_cancel'),('calendar_walk_in'),('assign_service_to_team'),('mark_visit'),('save_hours'),('decide_hours'),('set_hours_approval'),('pending_hours_count'),('hours_overview'),('me'),('list_members'),('invite_member'),('update_member'),('accept_invitation'),('manage_invitation'),('read_business_private'),('prepare_member_auth_invite'),('list_members_page'),('write_catalog'),('list_catalog'),('write_customer'),('read_customer'),('list_customers_page'),('list_schedule_staff'),('read_schedule'),('read_calendar_control'),('write_schedule'),('schedule_preview_source'),('manage_appointment'),('read_appointment'),('list_appointments_page'),('appointment_preview_source'),('read_attendance'),('mark_attendance'),('list_attendance_page'),('list_private_reviews_page'),('list_staff_notices'),('staff_notice_unread_count'),('mark_staff_notices_read'),('business_report'),('customer_history')$$,
  'executable session RPC surface is explicitly inventoried');
 
 set local role authenticated;
@@ -56,7 +58,7 @@ set local "request.jwt.claims"='{"aal":"aal2"}';
 select throws_ok($$select api.read_business_private('13000000-0000-4000-8000-000000000001')$$,'PT403','FORBIDDEN','barber aal2 also denied');
 set local "request.jwt.claim.sub"='03000000-0000-4000-8000-000000000003';
 set local "request.jwt.claims"='{"aal":"aal1"}';
-select throws_ok($$select api.read_business_private('13000000-0000-4000-8000-000000000001')$$,'PT403','MFA_REQUIRED','admin aal1 denied');
+select lives_ok($$select api.read_business_private('13000000-0000-4000-8000-000000000001')$$,'V2: admins need no authenticator');
 set local "request.jwt.claims"='{"aal":"aal2"}';
 select is(api.read_business_private('13000000-0000-4000-8000-000000000001')->'business'->>'tax_id','PRIVATE-TAX-A','admin aal2 reads authorized business');
 select is(api.read_business_private('13000000-0000-4000-8000-000000000001')->'settings'->>'privacy_policy_version','PRIVATE-POLICY-A','admin aal2 reads authorized settings');

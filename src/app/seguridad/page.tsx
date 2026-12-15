@@ -15,54 +15,49 @@ export default async function SecurityPage({
   const client = await sessionClient();
   const { data, error } = await client.auth.mfa.listFactors();
   const factor = data?.totp.find((f) => f.status === "verified");
+  const owner =
+    me.platform_admin || me.memberships.some((m) => m.role === "owner");
   const query = await searchParams;
-  const recovering = query.recovery === "1";
   const passwordEnabled = !error && (!factor || aal === "aal2");
   return (
-    <AccessShell signedIn>
+    <AccessShell signedIn platformOwner={me.platform_admin}>
       <Link className="back-link" href="/app">
-        ← Mis negocios
+        ← Volver
       </Link>
       <section className="product-title">
-        <p className="product-eyebrow">CUIDÁ TU ACCESO</p>
         <h1>
-          Seguridad<span>.</span>
+          Mi cuenta<span>.</span>
         </h1>
         <p>{me.email}</p>
-        {recovering && (
-          <p>
-            Confirmaste el código del correo. Si tenés autenticador, verificalo
-            y después elegí tu nueva contraseña. El correo no reemplaza el
-            segundo factor.
-          </p>
-        )}
       </section>
       <div className="business-grid">
-        <section className="product-card security-card">
-          <h2>Autenticación en dos pasos</h2>
-          <p>
-            Obligatoria para propietarios y administradores. Usá una aplicación
-            de autenticación para generar tus códigos.
-          </p>
-          {aal === "aal2" ? (
-            <p className="form-feedback">
-              Segundo factor verificado para esta sesión.
+        {(owner || factor) && (
+          <section className="product-card security-card">
+            <h2>Autenticador</h2>
+            <p>
+              {owner
+                ? "Protege tu cuenta de propietario y es obligatorio. Se configura una sola vez con una app como Google Authenticator."
+                : "Para entrar no lo necesitás. Sólo se pide para cambiar la contraseña desde acá."}
             </p>
-          ) : error ? (
-            <p role="status">
-              No pudimos consultar tus factores. Intentá nuevamente.
-            </p>
-          ) : (
-            <MfaForm factorId={factor?.id} continueToPassword={recovering} />
-          )}
-        </section>
+            {aal === "aal2" ? (
+              <p className="form-feedback">
+                Autenticador verificado en esta sesión.
+              </p>
+            ) : error ? (
+              <p role="status">
+                No pudimos consultar tu autenticador. Intentá nuevamente.
+              </p>
+            ) : (
+              <MfaForm factorId={factor?.id} />
+            )}
+          </section>
+        )}
         <section className="product-card security-card">
           <h2>Contraseña y sesiones</h2>
           {!passwordEnabled && (
             <p className="field-hint">
-              Verificá tu autenticador para habilitar el cambio de contraseña.
-              Si perdiste el dispositivo, contactá al administrador; este
-              circuito no elimina MFA.
+              Verificá tu autenticador para cambiar la contraseña. Si perdiste
+              el teléfono, pedile al propietario que lo restablezca.
             </p>
           )}
           <PasswordForm enabled={passwordEnabled} />

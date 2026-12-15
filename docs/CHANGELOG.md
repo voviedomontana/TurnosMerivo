@@ -1,5 +1,26 @@
 # Registro de cambios de especificación
 
+## 2026-12-15 — Versión 2: operación simple
+
+Pedido explícito del titular. Consola del Propietario (usuarios, contraseñas,
+accesos, autenticador, negocios y página pública) sin mails; calendario con una
+columna por barbero y vistas Día, Semana y Lista; asistencia con hora de llegada y
+minutos tarde; horarios propuestos por el barbero y aprobados por administración.
+Un servicio nuevo se asigna a todo el equipo salvo que se desmarque. Recordatorio por
+WhatsApp que abre el chat escrito (sin integración), bloqueo de un rato desde el
+mismo toque del calendario y «Sin turno» para agendar en el momento.
+
+Cambios de reglas: sólo el Propietario otorga accesos, y el barbero ya no cambia
+su horario sin aprobación (configurable). El autenticador es obligatorio sólo para
+el Propietario, por pedido expreso: los administradores entran con email y contraseña. Se retiran las pantallas y endpoints de
+invitación, alta y recuperación por mail, agenda y asistencia anteriores, y el
+piloto por negocio: todos usan las mismas pantallas.
+
+Migración 28 (`20261215120000_simple_operations.sql`) con reversa probada en
+`supabase/rollback/`. Los arneses retiran los recorridos de pantallas eliminadas;
+conservan concurrencia, reserva pública, promociones, clientes, avisos, reportes y
+reseñas. Sin commit, despliegue ni migración remota. Guía: docs/V2_GUIA.md.
+
 ## 2026-12-13 — Experiencia nueva sólo para Session
 
 El tema y la experiencia nueva quedan como piloto de Session. Los demás negocios

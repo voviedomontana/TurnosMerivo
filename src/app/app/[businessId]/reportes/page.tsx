@@ -32,8 +32,8 @@ export default async function ReportsPage({
   }
   return (
     <>
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
+      <Link className="back-link" href={`/app/${businessId}/negocio`}>
+        ← Negocio
       </Link>
       <section className="product-title">
         <p className="product-eyebrow">NÚMEROS DEL NEGOCIO</p>

@@ -213,6 +213,12 @@ export function ServiceForm(
         />
         Servicio activo
       </label>
+      {!s && (
+        <label className="check-label">
+          <input name="whole_team" type="checkbox" defaultChecked />
+          Lo hacen todos los barberos
+        </label>
+      )}
       <Feedback state={state} />
       <Button type="submit" disabled={pending}>
         {pending ? "Guardando…" : s ? "Guardar servicio" : "Crear servicio"}
@@ -311,7 +317,7 @@ export function StaffForm(
           type="checkbox"
           defaultChecked={s?.accepts_online ?? true}
         />
-        Habilitar para futuras reservas online
+        Recibe reservas online
       </label>
       <fieldset className="catalog-assignments">
         <legend>Servicios habilitados</legend>

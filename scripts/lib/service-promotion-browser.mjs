@@ -122,46 +122,6 @@ export async function runServicePromotionBrowser({
       fullPage: true,
     });
 
-    checkpoint = "HTTP validation and legacy compatibility";
-    const catalog = `${origin}/api/v1/businesses/${f.b}/catalog`;
-    const fields = {
-      name: "Corte público de prueba",
-      price_cents: 2500000,
-      duration_minutes: 30,
-      buffer_minutes: 15,
-    };
-    const headers = {
-      Authorization: `Bearer ${users[0].token}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": randomUUID(),
-      "If-Match": '"2"',
-    };
-    const updated = await fetch(`${catalog}/service/${f.service}`, {
-      method: "PUT",
-      headers,
-      body: JSON.stringify(fields),
-    });
-    assert.equal(
-      updated.status,
-      200,
-      "Legacy omitted fields preserve a promotion",
-    );
-    assert.equal(
-      sql(
-        `select promotion_price_cents from public.services where id='${f.service}'`,
-      ),
-      "2250000",
-    );
-    const bad = await fetch(`${catalog}/service`, {
-      method: "POST",
-      headers: { ...headers, "Idempotency-Key": randomUUID() },
-      body: JSON.stringify({
-        id: randomUUID(),
-        data: { ...fields, promotion_price_cents: 2200000 },
-      }),
-    });
-    assert.equal(bad.status, 400);
-
     checkpoint = "public prices and lost response replay after expiry";
     await fill();
     // Both the public catalog and the current quote show the same truthful price.
@@ -334,7 +294,7 @@ export async function runServicePromotionBrowser({
     );
     assert.equal(errors, 0, "Promotion UI runtime errors");
     console.log(
-      "Promotions browser/HTTP PASS: owner form in business timezone with Tokyo browser, active/scheduled/expired price, legacy omission, invalid input, lost-response replay after expiry, automatic quote expiry, 412 rollback and mobile layout.",
+      "Promotions browser/HTTP PASS: owner form in business timezone with Tokyo browser, active/scheduled/expired price, lost-response replay after expiry, automatic quote expiry, 412 rollback and mobile layout.",
     );
   } catch (error) {
     throw Error(`Promotion ${checkpoint}: ${error.message.split("\n")[0]}`);

@@ -1,6 +1,8 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
+-- Legacy membership engine: V2 blocks admins from granting access (see simple_operations).
+alter table public.business_members disable trigger member_access_guard;
 select no_plan();
 insert into auth.users(id,email,email_confirmed_at) values
  ('02000000-0000-4000-8000-000000000001','s2-owner-a@example.test',now()),

@@ -34,9 +34,6 @@ export default async function CustomersPage({
   }
   return (
     <>
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
-      </Link>
       <section className="product-title">
         <p className="product-eyebrow">PERSONAS, NO NÚMEROS</p>
         <h1>

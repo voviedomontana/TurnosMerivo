@@ -22,14 +22,17 @@ const ICONS = {
   cancelled: CalendarX,
 };
 
+const localDate = (instant: string, zone: string) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(
+    new Date(instant),
+  );
+
 export function NoticesFeed({
   businessId,
   initial,
-  canOpenAgenda,
 }: {
   businessId: string;
   initial: NoticePage;
-  canOpenAgenda: boolean;
 }) {
   const base = `/api/v1/businesses/${businessId}/notices`;
   const [items, setItems] = useState(initial.data);
@@ -144,11 +147,11 @@ export function NoticesFeed({
                   </p>
                   <p className="notice-ago">
                     <time dateTime={n.created_at}>{ago(n.created_at)}</time>
-                    {canOpenAgenda && n.event_type !== "cancelled" && (
+                    {n.event_type !== "cancelled" && (
                       <>
                         {" · "}
                         <Link
-                          href={`/app/${businessId}/agenda?appointment=${n.appointment_id}`}
+                          href={`/app/${businessId}?fecha=${localDate(n.starts_at, zone)}&turno=${n.appointment_id}`}
                         >
                           Ver turno
                         </Link>

@@ -52,7 +52,7 @@ describe("customer contact normalization", () => {
       expect(can(actor, "customers:read", { businessId: "b" })).toBe(false);
       expect(
         can({ ...actor, aal: "aal1" }, "customers:write", { businessId: "a" }),
-      ).toBe(false);
+      ).toBe(role === "admin");
     },
   );
 });

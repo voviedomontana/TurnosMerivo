@@ -4,7 +4,7 @@ set local search_path=public,extensions;
 select no_plan();
 insert into auth.users(id,email,email_confirmed_at) select ('0c000000-0000-4000-8000-00000000000'||n)::uuid,'own-hours-'||n||'@example.test',now() from generate_series(1,4)n;
 insert into public.businesses(id,slug,name) values('1c000000-0000-4000-8000-000000000001','own-hours-alpha','Own hours A'),('1c000000-0000-4000-8000-000000000002','own-hours-beta','Own hours B');
-insert into public.business_settings(business_id) values('1c000000-0000-4000-8000-000000000001'),('1c000000-0000-4000-8000-000000000002');
+insert into public.business_settings(business_id,barber_can_edit_availability) values('1c000000-0000-4000-8000-000000000001',true),('1c000000-0000-4000-8000-000000000002',true);
 insert into public.business_members(id,business_id,user_id,role) values
 ('2c000000-0000-4000-8000-000000000001','1c000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000001','owner'),
 ('2c000000-0000-4000-8000-000000000002','1c000000-0000-4000-8000-000000000001','0c000000-0000-4000-8000-000000000002','barber'),

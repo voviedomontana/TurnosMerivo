@@ -3,12 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BarChart3,
   Bell,
   CalendarDays,
-  ClipboardCheck,
   Clock,
-  Home,
+  Store,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -16,17 +14,21 @@ import { unreadNotices } from "@/modules/notices/schemas";
 import { NOTICES_READ_EVENT } from "@/components/notices/events";
 
 const ICONS: Record<string, LucideIcon> = {
-  home: Home,
   agenda: CalendarDays,
-  attendance: ClipboardCheck,
   schedule: Clock,
   customers: Users,
   notices: Bell,
-  reports: BarChart3,
+  business: Store,
 };
 const POLL_MS = 60_000;
 
-export type StaffTab = { href: string; label: string; icon: string };
+export type StaffTab = {
+  href: string;
+  label: string;
+  icon: string;
+  /** Things waiting for this person in that section. */
+  waiting?: number;
+};
 
 // Navigation only: every destination keeps its own server-side authorization.
 // The unread badge polls a count while the page is visible; nothing is sent
@@ -113,7 +115,7 @@ export function StaffTabbar({
         data-notices-checked={checked ? "" : undefined}
       >
         {tabs.map((tab) => {
-          const Icon = ICONS[tab.icon] ?? Home;
+          const Icon = ICONS[tab.icon] ?? CalendarDays;
           const count = tab.icon === "notices" && unread > 0 && !onNotices;
           return (
             <Link
@@ -123,6 +125,11 @@ export function StaffTabbar({
             >
               <span className="staff-tab-icon">
                 <Icon aria-hidden="true" />
+                {!!tab.waiting && (
+                  <span className="staff-tab-badge" aria-hidden="true">
+                    {tab.waiting}
+                  </span>
+                )}
                 {count && (
                   <span className="staff-tab-badge" aria-hidden="true">
                     {badge}
@@ -130,6 +137,9 @@ export function StaffTabbar({
                 )}
               </span>
               <span>{tab.label}</span>
+              {!!tab.waiting && (
+                <span className="sr-only">, {tab.waiting} por aprobar</span>
+              )}
               {count && <span className="sr-only">, {badge} sin leer</span>}
             </Link>
           );

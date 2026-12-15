@@ -9,6 +9,7 @@ export function AccessShell({
   brand,
   homeHref = "/",
   sectionNav,
+  platformOwner = false,
 }: {
   children: React.ReactNode;
   signedIn?: boolean;
@@ -16,6 +17,7 @@ export function AccessShell({
   homeHref?: string;
   /** Optional per-role section navigation for business pages. */
   sectionNav?: React.ReactNode;
+  platformOwner?: boolean;
 }) {
   return (
     <div className="product-shell" data-business-brand={brand?.key}>
@@ -24,8 +26,9 @@ export function AccessShell({
         <nav aria-label="Acceso">
           {signedIn ? (
             <>
-              <Link href="/app">Mis negocios</Link>
-              <Link href="/seguridad">Seguridad</Link>
+              {platformOwner && <Link href="/consola">Consola</Link>}
+              {platformOwner && <Link href="/app">Negocios</Link>}
+              <Link href="/seguridad">Mi cuenta</Link>
               <form action={logoutAction}>
                 <button className="text-link" type="submit">
                   Salir

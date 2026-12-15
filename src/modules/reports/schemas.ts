@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { localDate } from "@/modules/availability/schemas";
+import { localDate } from "@/modules/calendar/schemas";
 
 const count = z.number().int().nonnegative();
 const cents = z.number().int().nonnegative();

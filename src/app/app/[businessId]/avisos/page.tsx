@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireBusinessPage } from "@/modules/auth/page-session";
 import { AccessError } from "@/modules/auth/service";
@@ -22,9 +21,6 @@ export default async function NoticesPage({
   }
   return (
     <>
-      <Link className="back-link" href={`/app/${businessId}`}>
-        ← {member.name}
-      </Link>
       <section className="product-title">
         <p className="product-eyebrow">NOVEDADES DE LA AGENDA</p>
         <h1>
@@ -39,11 +35,7 @@ export default async function NoticesPage({
         </p>
       </section>
       {initial ? (
-        <NoticesFeed
-          businessId={businessId}
-          initial={initial}
-          canOpenAgenda={member.role !== "barber"}
-        />
+        <NoticesFeed businessId={businessId} initial={initial} />
       ) : (
         <section className="product-card">
           <h2>Los avisos todavía no están disponibles.</h2>
