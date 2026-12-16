@@ -81,7 +81,9 @@ export default async function PublicCatalogPage({
                 <span>.</span>
               </h1>
               <p>
-                Conocé a los profesionales y encontrá el servicio que buscás.
+                {publicEnabled
+                  ? "Reservá en un minuto con el barbero que prefieras."
+                  : "Conocé a los profesionales y encontrá el servicio que buscás."}
               </p>
               {[
                 catalog.business.address_line,
@@ -107,7 +109,7 @@ export default async function PublicCatalogPage({
                     Reservar turno
                   </a>
                   <a className="text-link" href="#equipo">
-                    Ver barberos y servicios
+                    Conocé a los barberos
                   </a>
                 </div>
               )}

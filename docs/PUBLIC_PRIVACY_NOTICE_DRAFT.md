@@ -17,8 +17,8 @@ completo y su alcance deben revisarse antes de habilitar la captación real.
 ## 2. Para qué usamos tus datos
 
 Merivo Turnos permite reservar un servicio con un barbero, consultar y gestionar
-ese turno y llevar el registro administrativo de su atención. Solicita nombre y
-teléfono declarado; el email es opcional. Si no proporcionás los datos requeridos,
+ese turno y llevar el registro administrativo de su atención. Solicita nombre,
+teléfono y usuario de Instagram, obligatorios. Si no proporcionás los datos requeridos,
 no podrás completar la reserva web. Informar un teléfono no acredita su propiedad
 ni vincula automáticamente tu ficha con otra persona que use el mismo número.
 

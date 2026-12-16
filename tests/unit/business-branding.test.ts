@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import {
   brandMetadata,
   businessBrandForSlug,
+  staffPhotos,
 } from "@/modules/businesses/branding";
 
 describe("business-specific visual identity", () => {
@@ -31,6 +32,17 @@ describe("business-specific visual identity", () => {
     for (const file of [brand!.iconSource, brand!.shareImage])
       expect(existsSync(`public${file}`)).toBe(true);
     expect(brandMetadata(undefined, card)).toEqual({});
+  });
+  it("ships a portrait for each Session barber and nobody else", () => {
+    const brand = businessBrandForSlug("session-barber-studio");
+    for (const name of ["Alexander", "Lautaro", " lucas ", "Miqueas"]) {
+      const photos = staffPhotos(brand, name)!;
+      for (const file of [photos.portrait, photos.face])
+        expect(existsSync(`public${file}`)).toBe(true);
+    }
+    expect(staffPhotos(brand, "PruebaSESSION")).toBeUndefined();
+    expect(staffPhotos(brand, "../x")).toBeUndefined();
+    expect(staffPhotos(undefined, "Lucas")).toBeUndefined();
   });
   it.each([
     undefined,

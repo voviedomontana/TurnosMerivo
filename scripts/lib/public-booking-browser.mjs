@@ -56,6 +56,9 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
     await page
       .getByLabel("Teléfono declarado", { exact: true })
       .fill("1144445555");
+    await page
+      .getByLabel("Instagram", { exact: true })
+      .fill("https://www.instagram.com/cliente.ficticio/?hl=es");
     await page.getByRole("checkbox").check();
   }
   try {
@@ -91,6 +94,8 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
             phone:
               typeof dto.customer?.phone_raw === "string" &&
               dto.customer.phone_raw.length > 0,
+            instagram_plain:
+              dto.customer?.instagram_handle === "cliente.ficticio",
             quote: typeof dto.quote_id === "string",
             notice: typeof dto.privacy_policy_version === "string",
           });
@@ -117,6 +122,7 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
       .getByRole("button", { name: "Confirmar reserva de prueba", exact: true })
       .click();
     await intercepted;
+    assert.match(payloadShape, /"instagram_plain":true/);
     assert.equal(
       observedStatus,
       201,
@@ -303,6 +309,45 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
       ),
       "1",
     );
+    checkpoint = "Session team portraits";
+    {
+      const shop = publicBookingFixture(sql, users[0].id);
+      const slug = "session-prueba-703f3e93-e81";
+      sql(
+        `update public.businesses set slug='${slug}',name='Session Barber Studio' where id='${shop.b}';
+        update public.staff_members set display_name='Alexander' where id='${shop.staff}';
+        with team as (insert into public.staff_members(id,business_id,display_name)
+          select gen_random_uuid(),'${shop.b}',n from unnest(array['Lautaro','Lucas','Miqueas']) n returning id)
+        insert into public.staff_services(business_id,staff_member_id,service_id) select '${shop.b}',id,'${shop.service}' from team;`,
+      );
+      for (const [name, width] of [
+        ["desktop", 1280],
+        ["mobile", 360],
+      ]) {
+        const view = await browser.newContext({
+            viewport: { width, height: 800 },
+          }),
+          home = await view.newPage();
+        await home.goto(`${origin}/b/${slug}`);
+        for (const barber of ["Alexander", "Lautaro", "Lucas", "Miqueas"]) {
+          const photo = home.getByRole("img", { name: `Foto de ${barber}` });
+          await photo.scrollIntoViewIfNeeded();
+          await expect(photo).toHaveJSProperty("naturalWidth", 800);
+        }
+        await home.screenshot({
+          path: path.resolve(`test-results/session-team-${name}.png`),
+          fullPage: true,
+        });
+        await home
+          .getByRole("button", { name: "Comenzar reserva de prueba" })
+          .click();
+        await expect(home.locator("img.choice-avatar")).toHaveCount(4);
+        await home.locator("#reservar").screenshot({
+          path: path.resolve(`test-results/session-step1-${name}.png`),
+        });
+        await view.close();
+      }
+    }
     checkpoint = "guided booking at 360px";
     {
       const narrowFixture = publicBookingFixture(sql, users[0].id),
@@ -328,21 +373,25 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
         path: path.resolve("test-results/public-home-mobile.png"),
         fullPage: true,
       });
-      // A service in the team catalog opens the guided booking preselected.
+      // The team section only presents people: booking starts at the top.
+      await expect(
+        phone.getByRole("heading", { name: "Conocé a los barberos" }),
+      ).toBeVisible();
+      await expect(
+        phone.getByRole("button", { name: /^Reservar/ }),
+      ).toHaveCount(0);
       await phone
         .getByRole("button", {
-          name: "Reservar Corte público de prueba con Profesional público de prueba",
+          name: "Comenzar reserva de prueba",
           exact: true,
         })
         .click();
-      await expect(
-        phone.locator(`input[name="staff"][value="${narrowFixture.staff}"]`),
-      ).toBeChecked();
-      await expect(
-        phone.locator(
-          `input[name="service"][value="${narrowFixture.service}"]`,
-        ),
-      ).toBeChecked();
+      await phone
+        .locator(`input[name="staff"][value="${narrowFixture.staff}"]`)
+        .check();
+      await phone
+        .locator(`input[name="service"][value="${narrowFixture.service}"]`)
+        .check();
       await expect(
         phone.getByRole("button", { name: /Día y hora/ }),
       ).toHaveAttribute("aria-current", "step");

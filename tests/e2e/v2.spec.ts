@@ -319,6 +319,12 @@ test("barber marks attendance and proposes new hours", async ({ browser }) => {
     hasText: "Cliente sin turno",
   });
   await expect(walkIn).toContainText(/Asistió · llegó \d\d:\d\d/);
+  await walkIn.getByRole("button", { name: "Finalizó" }).click();
+  await expect(walkIn).toContainText(/Finalizó \d\d:\d\d · tardó \d+ min/);
+  await expect(walkIn.getByRole("button", { name: "Finalizó" })).toHaveCount(0);
+  await page.screenshot({ path: `${shots}/finalizo.png` });
+  await walkIn.getByRole("button", { name: "Deshacer" }).click();
+  await expect(walkIn.getByRole("button", { name: "Finalizó" })).toBeVisible();
   await page.getByRole("button", { name: "Sin turno", exact: true }).click();
   const busy = page.getByRole("dialog", { name: "Cliente sin turno, ahora" });
   await expect(busy.getByRole("alert")).toContainText("se superpone");

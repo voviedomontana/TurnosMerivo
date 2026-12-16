@@ -47,13 +47,17 @@ export async function runServicePromotionBrowser({
     });
     return { status: r.status(), data: await r.json() };
   }
-  async function fill() {
+  // Services and prices are shown in the second step of the guided flow.
+  async function openServices() {
     await customer.goto(`${origin}/b/${f.slug}`);
     await customer
       .getByRole("button", { name: "Comenzar reserva de prueba", exact: true })
       .click();
-    // Guided flow: barber and service, then the week loads automatically.
     await customer.locator(`input[name="staff"][value="${f.staff}"]`).check();
+  }
+  async function fill() {
+    await openServices();
+    // The week loads automatically once a service is chosen.
     await customer
       .locator(`input[name="service"][value="${f.service}"]`)
       .check();
@@ -158,6 +162,9 @@ export async function runServicePromotionBrowser({
     await customer
       .getByLabel("Teléfono declarado", { exact: true })
       .fill("1144445555");
+    await customer
+      .getByLabel("Instagram", { exact: true })
+      .fill("@cliente.promo");
     await customer.getByRole("checkbox").check();
     let status = 0;
     await customer.route(
@@ -207,7 +214,7 @@ export async function runServicePromotionBrowser({
     );
 
     checkpoint = "expired and scheduled prices, responsive layout";
-    await customer.goto(`${origin}/b/${f.slug}`);
+    await openServices();
     await expect(
       customer.getByText("Promoción vencida. Precio habitual vigente.", {
         exact: true,
@@ -231,7 +238,7 @@ export async function runServicePromotionBrowser({
     sql(
       `update public.services set promotion_starts_at=clock_timestamp()+interval '1 hour',promotion_ends_at=clock_timestamp()+interval '2 hours' where id='${f.service}';`,
     );
-    await customer.reload();
+    await openServices();
     await expect(customer.getByText(/Promoción programada:/)).toHaveCount(0);
     await expect(customer.locator(".promo-panel")).toHaveCount(0);
     await expect(customer.locator(".service-price s")).toHaveCount(0);

@@ -550,6 +550,10 @@ button.grid-block {
   min-width: 200px;
   font-size: 14px;
 }
+.visit-finish {
+  display: block;
+  margin-top: 4px;
+}
 .product-main .visit-hint {
   margin-top: 10px;
   font-size: 13px;

@@ -1,5 +1,21 @@
 # Registro de cambios de especificación
 
+## 2026-12-15 — Biografías, Instagram y «Finalizó»
+
+Pedido del titular. En la página pública el turno se gestiona sólo en la guía de
+arriba; debajo cada barbero muestra foto y biografía (texto editable en Negocio →
+Equipo). Fotos entregadas por el titular, recortadas y sin metadatos, en
+`public/brand/session/team`. La reserva pide Instagram obligatorio en lugar del
+email y guarda el usuario limpio en la ficha del cliente.
+
+«Finalizó» cierra un turno asistido y registra la duración real, de llegada a fin;
+se puede deshacer y no se ofrece pasadas 12 horas. Migración 29
+(`20261215230000_service_finish.sql`) con reversa probada; primero la base y después
+la app. Publicación autorizada por el titular el 2026-12-16, junto con el aviso de
+privacidad `session-20261216-v2`: nombre, teléfono e Instagram obligatorios. El
+aviso sigue sin autorizar marketing. Cambia también el borrador del aviso en
+`PUBLIC_PRIVACY_NOTICE_DRAFT.md`.
+
 ## 2026-12-15 — Negocio de demostración y enlace por WhatsApp
 
 Pedido del titular para mostrar el producto. Al confirmar una reserva pública, el

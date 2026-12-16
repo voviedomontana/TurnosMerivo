@@ -45,6 +45,10 @@ export const calendarSchema = z.object({
       marked_at: z.string().nullable(),
       arrived_at: z.string().nullable(),
       late_minutes: z.number().int().nullable(),
+      finished_at: z.string().nullable(),
+      /** Real length, from arrival to finish. */
+      service_minutes: z.number().int().nullable(),
+      can_finish: z.boolean(),
     }),
   ),
   blocks: z.array(
@@ -97,7 +101,7 @@ export const cancelInput = z.strictObject({
 });
 export const visitInput = z.strictObject({
   ...cancelInput.shape,
-  visit: z.enum(["attended", "absent", "pending"]),
+  visit: z.enum(["attended", "finished", "reopened", "absent", "pending"]),
   /** Local arrival "YYYY-MM-DDTHH:MM"; null records the current moment. */
   arrival: z
     .strictObject({

@@ -26,6 +26,16 @@ export function businessBrandForSlug(slug?: string): BusinessBrand | undefined {
   return slug && sessionSlugs.includes(slug) ? sessionBrand : undefined;
 }
 
+const sessionTeam = ["alexander", "lautaro", "lucas", "miqueas"];
+
+/** Team portraits shipped with the brand; anyone else shows their initial. */
+export function staffPhotos(brand: BusinessBrand | undefined, name: string) {
+  const key = name.trim().toLowerCase();
+  if (brand?.key !== "session" || !sessionTeam.includes(key)) return undefined;
+  const base = `/brand/session/team/${key}`;
+  return { portrait: `${base}.webp`, face: `${base}-face.webp` };
+}
+
 /** Tab icon and the card that chats such as WhatsApp show for a shared link. */
 export function brandMetadata(
   brand: BusinessBrand | undefined,

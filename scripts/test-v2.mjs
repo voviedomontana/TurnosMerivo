@@ -252,8 +252,9 @@ try {
   const files = readdirSync("supabase/migrations")
     .filter((file) => file.endsWith(".sql"))
     .sort();
-  assert.equal(files.at(-1), V2, "V2 must be the last migration");
-  for (const file of files.slice(0, -1)) {
+  const v2 = files.indexOf(V2);
+  assert.ok(v2 > 0, "V2 migration is missing");
+  for (const file of files.slice(0, v2)) {
     stage = `migration ${file}`;
     sql(readFileSync(`supabase/migrations/${file}`, "utf8"));
   }
@@ -269,6 +270,16 @@ try {
   stage = `migration ${V2} (again)`;
   // The private history table is the only object the rollback keeps.
   sql(`drop table app.hours_requests;begin;${migration}\ncommit;`);
+  // Every later migration ships its own exact way back.
+  for (const file of files.slice(v2 + 1)) {
+    stage = `migration and rollback ${file}`;
+    const previous = signatures();
+    const next = readFileSync(`supabase/migrations/${file}`, "utf8");
+    sql(`begin;${next}\ncommit;`);
+    sql(readFileSync(`supabase/rollback/${file}`, "utf8"));
+    assert.equal(signatures(), previous, `${file} rollback is not exact`);
+    sql(`begin;${next}\ncommit;`);
+  }
 
   const failed = [];
   let total = 0;

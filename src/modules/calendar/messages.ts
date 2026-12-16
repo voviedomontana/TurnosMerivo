@@ -12,7 +12,10 @@ const messages: Record<string, string> = {
   ALREADY_MARKED:
     "El turno ya tiene la asistencia marcada. Deshacela para poder cambiarlo.",
   APPOINTMENT_STATE_CONFLICT: "Ese turno ya no se puede cambiar.",
-  ATTENDANCE_NOT_STARTED: "La asistencia se marca el día del turno.",
+  ATTENDANCE_NOT_STARTED:
+    "Todavía no es la hora del turno. Marcalo cuando empiece.",
+  VISIT_NOT_OPEN:
+    "Para finalizarlo, el cliente tiene que estar marcado como que asistió hoy.",
   TOO_MANY_REQUESTS:
     "Tenés demasiados cambios esperando aprobación. Pedile al administrador que los revise.",
   ALREADY_DECIDED: "Ese pedido ya fue resuelto.",

@@ -1958,60 +1958,47 @@ h2 {
   background: var(--popover);
 }
 
-/* Public home: team cards that open the guided booking. */
-.team-card-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.team-card-head .product-eyebrow {
-  margin-bottom: 2px;
-}
-.team-book {
-  margin-top: 18px;
-  width: 100%;
-  min-height: 48px;
-  border-radius: 14px;
-  border: 0;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.team-service-side {
+/* Public home: who works here. Booking lives in the guided flow above. */
+.team-grid {
   display: grid;
-  justify-items: end;
-  gap: 8px;
-  flex: none;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
 }
-.team-service-book {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--foreground);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+.product-card.team-card {
+  padding: 0;
+  overflow: hidden;
+  max-width: 420px;
 }
-.team-book:focus-visible,
-.team-service-book:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
+.team-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
 }
-.team-service-book:hover {
-  border-color: var(--primary);
+.team-photo-empty {
+  display: grid;
+  place-items: center;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 72px;
+  font-weight: 800;
 }
-@media (max-width: 480px) {
-  .team-service-side {
-    justify-items: start;
-    grid-auto-flow: column;
-    align-items: center;
-    justify-content: space-between;
-  }
+.team-bio {
+  padding: 20px;
+}
+.team-bio h3 {
+  font-size: 20px;
+}
+.team-bio > p {
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+img.choice-avatar {
+  object-fit: cover;
 }
 /* Promotion panel, only rendered while the catalog reports one active. */
 .promo-panel {
@@ -2209,10 +2196,6 @@ h2 {
 .manage-intro {
   display: grid;
   gap: 8px;
-}
-.team-book {
-  padding: 10px 16px;
-  line-height: 1.25;
 }
 .public-hero-actions {
   align-items: center;

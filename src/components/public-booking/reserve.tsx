@@ -1,10 +1,16 @@
 "use client";
-import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { z } from "zod";
 import { Check, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ServicePrice } from "@/components/catalog/service-price";
 import type { PublicCatalog } from "@/modules/businesses/public-catalog";
+import {
+  businessBrandForSlug,
+  staffPhotos,
+} from "@/modules/businesses/branding";
+import { instagramHandle } from "@/modules/customers/instagram";
 import { manageLinkMessage } from "@/modules/calendar/whatsapp";
 import {
   publicFetch,
@@ -49,24 +55,35 @@ const FRIENDLY: Record<string, string> = {
 
 type Feedback = { tone: "info" | "error" | "success"; text: string } | null;
 
-export type ReserveHandle = {
-  /** Starts (or continues) a booking with a preselected barber/service. */
-  start: (staffId: string, serviceId?: string) => void;
-};
+function StaffAvatar({ name, photo }: { name: string; photo?: string }) {
+  return photo ? (
+    <Image
+      className="choice-avatar"
+      src={photo}
+      alt=""
+      width={192}
+      height={192}
+      unoptimized
+    />
+  ) : (
+    <span className="choice-avatar" aria-hidden="true">
+      {name.trim().charAt(0)}
+    </span>
+  );
+}
 
 export function PublicReserve({
   catalog,
   notice,
-  ref,
 }: {
   catalog: PublicCatalog;
   notice?: { version: string; text: string };
-  ref?: React.Ref<ReserveHandle>;
 }) {
   const slug = catalog.business.slug,
     base = `/api/v1/public/${slug}`,
     timezone = catalog.business.timezone,
-    today = todayIn(timezone);
+    today = todayIn(timezone),
+    brand = businessBrandForSlug(slug);
   const [attempt, setAttempt] = useState<{
       id: string;
       privacy_policy_version: string | null;
@@ -199,7 +216,12 @@ export function PublicReserve({
     if (!attempt || !current || !slot) return;
     if (!draft.current) {
       const fields = new FormData(form),
-        id = crypto.randomUUID();
+        id = crypto.randomUUID(),
+        instagram = instagramHandle(String(fields.get("instagram") ?? ""));
+      if (!instagram)
+        throw new Error(
+          "Revisá tu Instagram: escribí sólo tu usuario, por ejemplo @tuusuario.",
+        );
       draft.current = {
         id,
         key: crypto.randomUUID(),
@@ -215,7 +237,7 @@ export function PublicReserve({
             full_name: fields.get("full_name"),
             phone_raw: fields.get("phone_raw"),
             email: fields.get("email") || null,
-            instagram_handle: null,
+            instagram_handle: instagram,
           },
           privacy_policy_version: attempt.privacy_policy_version,
         },
@@ -279,35 +301,6 @@ export function PublicReserve({
     }
   }
 
-  function preselect(staffId: string, serviceId?: string) {
-    const next = catalog.professionals.find((p) => p.id === staffId);
-    if (!next) return;
-    const keepService =
-      serviceId && next.services.some((s) => s.id === serviceId)
-        ? serviceId
-        : next.services.some((s) => s.id === service)
-          ? service
-          : "";
-    setStaff(staffId);
-    setService(keepService);
-    setPreview(null);
-    setSlot("");
-    setStep(keepService ? 3 : 2);
-    if (keepService) void load(staffId, keepService, weekStart);
-  }
-  useImperativeHandle(ref, () => ({
-    start(staffId, serviceId) {
-      if (locked || result || busy) return;
-      if (attempt) {
-        preselect(staffId, serviceId);
-        return;
-      }
-      void run(async () => {
-        await begin();
-        preselect(staffId, serviceId);
-      });
-    },
-  }));
   function chooseStaff(id: string) {
     const next = catalog.professionals.find((p) => p.id === id);
     const keeps = Boolean(next?.services.some((s) => s.id === service));
@@ -514,14 +507,14 @@ export function PublicReserve({
                         checked={staff === p.id}
                         onChange={() => chooseStaff(p.id)}
                       />
-                      <span className="choice-avatar" aria-hidden="true">
-                        {p.display_name.trim().charAt(0)}
-                      </span>
+                      <StaffAvatar
+                        name={p.display_name}
+                        photo={staffPhotos(brand, p.display_name)?.face}
+                      />
                       <span className="choice-text">
                         <strong>{p.display_name}</strong>
                         <span>
-                          {p.bio ??
-                            `${p.services.length} ${p.services.length === 1 ? "servicio" : "servicios"}`}
+                          {`${p.services.length} ${p.services.length === 1 ? "servicio" : "servicios"}`}
                         </span>
                       </span>
                     </label>
@@ -741,15 +734,30 @@ export function PublicReserve({
                   demuestra su propiedad.
                 </p>
                 <label>
-                  {attempt.require_email ? "Email" : "Email (opcional)"}
+                  Instagram
                   <input
-                    name="email"
-                    required={attempt.require_email}
-                    type="email"
+                    name="instagram"
+                    required
+                    placeholder="@tuusuario"
                     autoComplete="off"
-                    maxLength={254}
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    maxLength={120}
                   />
                 </label>
+                {/* Only for a business whose settings still demand an email. */}
+                {attempt.require_email && (
+                  <label>
+                    Email
+                    <input
+                      name="email"
+                      required
+                      type="email"
+                      autoComplete="off"
+                      maxLength={254}
+                    />
+                  </label>
+                )}
                 <details className="booking-notice">
                   <summary>
                     {notice

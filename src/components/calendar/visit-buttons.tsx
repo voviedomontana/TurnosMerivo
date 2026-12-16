@@ -1,8 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Check, Undo2, X } from "lucide-react";
+import { Check, Flag, Undo2, X } from "lucide-react";
 import { visitAction } from "@/modules/calendar/actions";
 import { toTime } from "@/modules/calendar/time";
+import { durationLabel } from "@/modules/reports/format";
 import type {
   CalendarAppointment,
   CalendarData,
@@ -17,7 +18,8 @@ const clock = (instant: string, timezone: string) =>
   }).format(new Date(instant));
 
 /**
- * One tap stores the current date and time. Correcting the arrival time is
+ * One tap stores the current date and time: arrival first, then the finish,
+ * which records how long the service really took. Correcting the arrival time is
  * optional, for when it is marked after the fact.
  */
 export function VisitButtons({
@@ -40,7 +42,10 @@ export function VisitButtons({
       <p className="visit-hint">La asistencia se marca el día del turno.</p>
     );
   const arrived = a.arrived_at ? clock(a.arrived_at, timezone) : "";
-  const mark = (visit: "attended" | "absent" | "pending", time?: string) =>
+  const mark = (
+    visit: "attended" | "finished" | "reopened" | "absent" | "pending",
+    time?: string,
+  ) =>
     startTransition(async () => {
       const result = await visitAction({
         businessId,
@@ -54,9 +59,11 @@ export function VisitButtons({
       onDone(
         visit === "attended"
           ? `${a.customer_name}: asistió.`
-          : visit === "absent"
-            ? `${a.customer_name}: no asistió.`
-            : "Marca deshecha.",
+          : visit === "finished"
+            ? `${a.customer_name}: servicio finalizado.`
+            : visit === "absent"
+              ? `${a.customer_name}: no asistió.`
+              : "Marca deshecha.",
       );
     });
   return (
@@ -94,8 +101,25 @@ export function VisitButtons({
               ? arrived &&
                 ` · llegó ${arrived} · ${a.late_minutes ? `${a.late_minutes} min tarde` : "a tiempo"}`
               : a.marked_at && ` · marcado ${clock(a.marked_at, timezone)}`}
+            {a.finished_at && (
+              <span className="visit-finish">
+                <strong>Finalizó</strong> {clock(a.finished_at, timezone)}
+                {a.service_minutes !== null &&
+                  ` · tardó ${durationLabel(a.service_minutes)}`}
+              </span>
+            )}
           </p>
-          {a.visit === "attended" && !editing && (
+          {a.can_finish && !editing && (
+            <button
+              type="button"
+              className="visit-yes"
+              disabled={pending}
+              onClick={() => mark("finished")}
+            >
+              <Flag aria-hidden /> Finalizó
+            </button>
+          )}
+          {a.visit === "attended" && !a.finished_at && !editing && (
             <button
               type="button"
               className="visit-link"
@@ -108,7 +132,8 @@ export function VisitButtons({
             type="button"
             className="visit-link"
             disabled={pending}
-            onClick={() => mark("pending")}
+            // Undoing a finish goes back one step and keeps the arrival time.
+            onClick={() => mark(a.finished_at ? "reopened" : "pending")}
           >
             <Undo2 aria-hidden /> Deshacer
           </button>

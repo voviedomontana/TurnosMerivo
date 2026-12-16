@@ -126,6 +126,33 @@ select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-00000000000
 select isnt((select api.calendar(biz)->'appointments'->0->>'arrived_at' from t),null,'uses the current time');
 select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','attended',now()-interval '9 days') from t$$,'PT400','VALIDATION_ERROR','absurd time');
 
+-- Finish: from arrival to the end of the service.
+create function pg_temp.visit() returns jsonb language sql as $$
+  select a from t,jsonb_array_elements(api.calendar(biz)->'appointments') a where a->>'id'='4d000000-0000-4000-8000-000000000005' $$;
+select is(pg_temp.visit()->>'can_finish','true','an attended visit can be finished');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','pending') from t$$,'back to pending');
+select is(pg_temp.visit()->>'can_finish','false','a pending one cannot');
+select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','finished') from t$$,'PT409','VISIT_NOT_OPEN','finish needs an arrival');
+select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','reopened') from t$$,'PT412','PRECONDITION_FAILED','nothing to reopen');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','attended') from t$$,'attended');
+reset role;
+update app.appointment_attendance set arrived_at=clock_timestamp()-interval '47 minutes 20 seconds' where appointment_id='4d000000-0000-4000-8000-000000000005';
+select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','finished',now()) from t$$,'PT400','VALIDATION_ERROR','finish takes no arrival');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','finished') from t$$,'finished');
+select is(pg_temp.visit()->>'service_minutes','47','real duration is recorded');
+select isnt(pg_temp.visit()->>'finished_at',null,'and the moment');
+select is(pg_temp.visit()->>'visit','attended','still counts as attended');
+select is(pg_temp.visit()->>'can_finish','false','only once');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','finished') from t$$,'double tap is harmless');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','attended') from t$$,'an outdated screen changes nothing');
+select is(pg_temp.visit()->>'service_minutes','47','the finish survives');
+select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','pending') from t$$,'PT412','PRECONDITION_FAILED','an outdated undo is rejected');
+select lives_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','reopened') from t$$,'undo the finish');
+select is(pg_temp.visit()->>'finished_at',null,'finish removed');
+select is((select extract(epoch from clock_timestamp()-arrived_at)>2800 from app.appointment_attendance where appointment_id='4d000000-0000-4000-8000-000000000005'),true,'arrival kept');
+update app.appointment_attendance set arrived_at=clock_timestamp()-interval '13 hours' where appointment_id='4d000000-0000-4000-8000-000000000005';
+select throws_ok($$select api.mark_visit(biz,'4d000000-0000-4000-8000-000000000005','finished') from t$$,'PT409','VISIT_NOT_OPEN','a forgotten visit is not finished days later');
+
 
 -- Walk-ins: fresh barber, so the rest of today's agenda does not interfere.
 select pg_temp.act(2,'aal1');

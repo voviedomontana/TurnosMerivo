@@ -38,6 +38,13 @@ válido; los de fuera de Buenos Aires necesitan el código de área.
 minutos tarde. «Corregir hora» sirve si se marcó después. «No asistió» también
 guarda cuándo se marcó.
 
+**Fin del servicio:** después de «Asistió» aparece «Finalizó». Guarda la hora y
+cuánto tardó desde la llegada. «Deshacer» vuelve a «Asistió» sin perder la llegada.
+Se ofrece hasta 12 horas después de que llegó el cliente.
+
+**Biografías:** en Negocio → Equipo se escribe el texto que ven los clientes debajo
+de la foto de cada barbero. Las fotos de Session son archivos de la app.
+
 **Horarios:** el barbero envía el cambio y el administrador lo aprueba en Horarios.
 El administrador puede desactivar la aprobación en esa misma pantalla. Aprobar no
 borra turnos ya agendados.
@@ -90,6 +97,11 @@ La versión anterior quedó identificada con la etiqueta `pre-v2`
 2. Sólo si también se quieren las reglas anteriores de accesos y horarios, ejecutar
    `supabase/rollback/20261215120000_simple_operations.sql`, siempre **después** del
    paso 1.
+
+Para quitar sólo «Finalizó»: primero volver al deploy anterior, poner otra vez
+`session-20261211-v1` en `business_settings.privacy_policy_version` y, si hace falta,
+ejecutar `supabase/rollback/20261215230000_service_finish.sql`. Conserva las
+duraciones ya guardadas.
 
 No se pierden turnos, asistencias, clientes, horarios ni usuarios creados con la
 versión 2. La reversa está probada: deja funciones, permisos y disparadores
