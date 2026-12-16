@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { z } from "zod";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ServicePrice } from "@/components/catalog/service-price";
 import type { PublicCatalog } from "@/modules/businesses/public-catalog";
+import { manageLinkMessage } from "@/modules/calendar/whatsapp";
 import {
   publicFetch,
   publicCommand,
@@ -84,8 +85,16 @@ export function PublicReserve({
     [expired, setExpired] = useState(false),
     [slot, setSlot] = useState(""),
     [locked, setLocked] = useState(false),
-    [result, setResult] = useState<{ manage_url: string } | null>(null);
-  const draft = useRef<{ body: unknown; id: string; key: string } | null>(null);
+    [result, setResult] = useState<{
+      manage_url: string;
+      whatsapp: string | null;
+    } | null>(null);
+  const draft = useRef<{
+    body: unknown;
+    id: string;
+    key: string;
+    phone: string;
+  } | null>(null);
   const request = useRef(0);
   const professional = catalog.professionals.find((p) => p.id === staff);
   const chosenService = professional?.services.find((s) => s.id === service);
@@ -194,6 +203,7 @@ export function PublicReserve({
       draft.current = {
         id,
         key: crypto.randomUUID(),
+        phone: String(fields.get("phone_raw") ?? ""),
         body: {
           id,
           attempt_id: attempt.id,
@@ -230,7 +240,19 @@ export function PublicReserve({
             pending.key,
           ),
         );
-      setResult(response);
+      setResult({
+        ...response,
+        whatsapp: manageLinkMessage({
+          phone: pending.phone,
+          business: catalog.business.name,
+          when: chosenSlot
+            ? `${dayParts(chosenSlot.date).long} a las ${chosenSlot.label}`
+            : "",
+          service: chosenService?.name ?? "",
+          staff: professional?.display_name ?? "",
+          url: new URL(response.manage_url, window.location.origin).href,
+        }),
+      });
       setFeedback({
         tone: "success",
         text: "Turno confirmado. Guardá el enlace de gestión.",
@@ -398,6 +420,18 @@ export function PublicReserve({
           <a className="booking-primary-link" href={result.manage_url}>
             Abrir y guardar mi enlace de gestión
           </a>
+          {result.whatsapp && (
+            <Button asChild variant="outline">
+              <a
+                href={result.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle aria-hidden="true" /> Enviarme el enlace por
+                WhatsApp
+              </a>
+            </Button>
+          )}
           <p className="field-hint">
             Con ese enlace podés consultar, reprogramar o cancelar tu turno. Si
             perdés el enlace, el navegador y la cookie, no se garantiza

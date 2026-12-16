@@ -1,5 +1,25 @@
 # Registro de cambios de especificación
 
+## 2026-12-15 — Negocio de demostración y enlace por WhatsApp
+
+Pedido del titular para mostrar el producto. Al confirmar una reserva pública, el
+cliente puede abrir su propio chat de WhatsApp con el enlace de gestión escrito; la
+app no envía mensajes. El negocio de prueba `session-prueba-703f3e93-e81` usa la
+identidad visual de Session, con sus datos separados. Sin migraciones ni permisos
+nuevos.
+
+## 2026-12-15 — Versión 2 publicada en producción
+
+Autorización expresa del titular, sin respaldo previo por su decisión. Migración 28
+(`20261215120000_simple_operations.sql`, SHA-256
+`6b2bf5fe0a69f4dd950c2f38122bda0391679f0b6d4a3903300c4d4e833401b4`) aplicada en
+`vdcqybdjsmwapvkoghqj` en una transacción: historial de 27 a 28, una sola cuenta en
+`platform_admins` con MFA, y turnos, clientes y usuarios sin cambios de cantidad.
+Commit `cff1a83` en `codex/production-readiness` por avance directo; deploy
+`6b21717cb32afdb3da95cba7` en línea. Builds automáticos detenidos otra vez. Deploy
+anterior para volver atrás: `6b1ff79a64dc4fe3102ef8a2` (`0913f27`). El
+titular ingresó después y revisó la consola.
+
 ## 2026-12-15 — Versión 2: operación simple
 
 Pedido explícito del titular. Consola del Propietario (usuarios, contraseñas,

@@ -53,3 +53,21 @@ export function reminderLink(
   const text = `¡Hola ${name}! Te recordamos tu turno en ${context.business}: ${day} a las ${toTime(appointment.start_minute)}${staff} (${appointment.service_name}). ¡Te esperamos!`;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
+
+/**
+ * Opens the customer's own chat with their management link written. Nothing is
+ * sent by the app: the customer taps send, and the link stays in their chat.
+ */
+export function manageLinkMessage(booking: {
+  phone: string;
+  business: string;
+  when: string;
+  service: string;
+  staff: string;
+  url: string;
+}): string | null {
+  const number = whatsappNumber(booking.phone);
+  if (!number) return null;
+  const text = `Mi turno en ${booking.business}: ${booking.when}, ${booking.service} con ${booking.staff}. Para verlo, cambiarlo o cancelarlo: ${booking.url}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}

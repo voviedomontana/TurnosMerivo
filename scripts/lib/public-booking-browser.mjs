@@ -142,6 +142,16 @@ export async function runPublicBookingBrowser({ browser, origin, sql, users }) {
       exact: true,
     });
     await expect(link).toBeVisible();
+    // The draft keeps the phone after the form is locked by a lost response.
+    const whatsapp = await page
+      .getByRole("link", { name: "Enviarme el enlace por WhatsApp" })
+      .getAttribute("href");
+    assert.ok(
+      new URL(whatsapp).searchParams
+        .get("text")
+        .endsWith(await link.evaluate((node) => node.href)),
+      "The WhatsApp message must carry the complete management link",
+    );
     const manageLink = await link.getAttribute("href"),
       id = sql(`select id from public.appointments where business_id='${f.b}'`);
     assert.equal(

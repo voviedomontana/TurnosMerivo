@@ -12,6 +12,9 @@ const sessionBrand: BusinessBrand = Object.freeze({
   logoSource: "/brand/session/session-logo.png",
 });
 
+// The demo business shows the same identity; its data stays separate.
+const sessionSlugs = ["session-barber-studio", "session-prueba-703f3e93-e81"];
+
 export function businessBrandForSlug(slug?: string): BusinessBrand | undefined {
-  return slug === "session-barber-studio" ? sessionBrand : undefined;
+  return slug && sessionSlugs.includes(slug) ? sessionBrand : undefined;
 }

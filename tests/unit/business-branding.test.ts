@@ -9,8 +9,14 @@ describe("business-specific visual identity", () => {
       logoSource: "/brand/session/session-logo.png",
     });
   });
+  it("shows the same identity in the demo business", () => {
+    expect(businessBrandForSlug("session-prueba-703f3e93-e81")).toBe(
+      businessBrandForSlug("session-barber-studio"),
+    );
+  });
   it.each([
     undefined,
+    "session-prueba",
     "merivo",
     "other-barber-studio",
     "SESSION-BARBER-STUDIO",

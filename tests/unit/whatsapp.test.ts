@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { reminderLink, whatsappNumber } from "@/modules/calendar/whatsapp";
+import {
+  manageLinkMessage,
+  reminderLink,
+  whatsappNumber,
+} from "@/modules/calendar/whatsapp";
+
+describe("WhatsApp management link for the customer", () => {
+  const booking = {
+    phone: "11 5555-1234",
+    business: "Alfa",
+    when: "Martes, 15 de diciembre a las 11:00",
+    service: "Corte & barba",
+    staff: "Beto",
+    url: "https://example.test/b/alfa/r/1#t=secret",
+  };
+  it("keeps the whole link, including its access fragment", () => {
+    const link = new URL(manageLinkMessage(booking)!);
+    expect(link.origin + link.pathname).toBe("https://wa.me/5491155551234");
+    expect(link.hash).toBe("");
+    const text = link.searchParams.get("text");
+    expect(text).toContain("Corte & barba con Beto");
+    expect(text?.endsWith(booking.url)).toBe(true);
+  });
+  it("offers nothing without a usable phone", () =>
+    expect(manageLinkMessage({ ...booking, phone: "123" })).toBeNull());
+});
 
 describe("WhatsApp reminder", () => {
   it.each([
