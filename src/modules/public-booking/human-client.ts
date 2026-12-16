@@ -60,12 +60,18 @@ export async function solveHuman(input: {
     title.textContent = "Verificá que sos una persona";
     dialog.setAttribute("aria-labelledby", title.id);
     dialog.style.maxWidth = "calc(100vw - 2rem)";
+    // The CSS reset drops the native centering of modal dialogs.
+    dialog.style.margin = "auto";
+    dialog.style.display = "grid";
+    dialog.style.gap = "16px";
+    title.style.fontSize = "20px";
     const container = document.createElement("div"),
       cancel = document.createElement("button");
     cancel.type = "button";
     cancel.textContent = "Cancelar verificación";
     dialog.append(title, container, cancel);
-    document.body.append(dialog);
+    // Inside the page content so it inherits the business colors.
+    (document.querySelector("main") ?? document.body).append(dialog);
     let id: string | undefined,
       finished = false;
     const finish = (token?: string) => {
@@ -91,7 +97,10 @@ export async function solveHuman(input: {
         action: input.action,
         cData: input.cdata,
         callback: (token) => finish(token),
-        "error-callback": () => finish(),
+        // Turnstile retries by itself; only the deadline or the person ends it.
+        "error-callback": () => {
+          title.textContent = "Reintentando la verificación…";
+        },
         "expired-callback": () => finish(),
       });
     } catch {

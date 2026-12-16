@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BrandLogo } from "@/components/brand-logo";
-import { businessBrandForSlug } from "@/modules/businesses/branding";
+import {
+  brandMetadata,
+  businessBrandForSlug,
+} from "@/modules/businesses/branding";
 import { PublicManage } from "@/components/public-booking/manage";
 import { isBusinessSlug } from "@/modules/businesses/schemas";
 export async function generateMetadata({
@@ -11,8 +14,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string; id: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const brand = businessBrandForSlug(slug);
   return {
-    title: `Gestionar mi turno | ${businessBrandForSlug(slug)?.name ?? "Merivo"}`,
+    ...brandMetadata(brand, {
+      title: `Tu turno en ${brand?.name}`,
+      description: "Mirá, cambiá o cancelá tu turno desde acá.",
+    }),
+    title: `Gestionar mi turno | ${brand?.name ?? "Merivo"}`,
     robots: { index: false, follow: false },
     referrer: "no-referrer",
   };

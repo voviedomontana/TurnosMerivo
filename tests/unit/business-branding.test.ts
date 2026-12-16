@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { businessBrandForSlug } from "@/modules/businesses/branding";
+import { existsSync } from "node:fs";
+import {
+  brandMetadata,
+  businessBrandForSlug,
+} from "@/modules/businesses/branding";
 
 describe("business-specific visual identity", () => {
   it("selects Session only from its exact business slug", () => {
@@ -13,6 +17,20 @@ describe("business-specific visual identity", () => {
     expect(businessBrandForSlug("session-prueba-703f3e93-e81")).toBe(
       businessBrandForSlug("session-barber-studio"),
     );
+  });
+  it("shows the Session logo, not the platform one, in shared links", () => {
+    const brand = businessBrandForSlug("session-barber-studio");
+    const card = { title: "Tu turno", description: "Cambialo desde acá." };
+    const metadata = brandMetadata(brand, card, "https://example.test");
+    expect(JSON.stringify(metadata)).not.toContain("merivo");
+    expect(metadata.metadataBase?.toString()).toBe("https://example.test/");
+    expect(metadata.openGraph).toMatchObject({
+      ...card,
+      images: [{ url: "/brand/session/session-share.png" }],
+    });
+    for (const file of [brand!.iconSource, brand!.shareImage])
+      expect(existsSync(`public${file}`)).toBe(true);
+    expect(brandMetadata(undefined, card)).toEqual({});
   });
   it.each([
     undefined,

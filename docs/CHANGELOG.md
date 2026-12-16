@@ -6,7 +6,8 @@ Pedido del titular para mostrar el producto. Al confirmar una reserva pública, 
 cliente puede abrir su propio chat de WhatsApp con el enlace de gestión escrito; la
 app no envía mensajes. El negocio de prueba `session-prueba-703f3e93-e81` usa la
 identidad visual de Session, con sus datos separados. Sin migraciones ni permisos
-nuevos.
+nuevos. Los enlaces compartidos de ambos negocios muestran el logo de Session. El
+cartel de verificación humana queda centrado y admite reintentos.
 
 ## 2026-12-15 — Versión 2 publicada en producción
 

@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { PricingBoundary } from "@/components/catalog/pricing-boundary";
-import { businessBrandForSlug } from "@/modules/businesses/branding";
+import {
+  brandMetadata,
+  businessBrandForSlug,
+} from "@/modules/businesses/branding";
 import { PublicBookingArea } from "@/components/public-booking/booking-area";
 import { PublicPromotion } from "@/components/public-booking/promotion";
 import { publicConfig, runtimeGate } from "@/modules/public-booking/config";
@@ -19,8 +22,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const brand = businessBrandForSlug(slug);
   return {
-    title: `Servicios y profesionales | ${businessBrandForSlug(slug)?.name ?? "TurnosMerivo"}`,
+    ...brandMetadata(brand, {
+      title: `Reservá tu turno en ${brand?.name}`,
+      description: "Elegí tu barbero, el servicio y el horario que te quede.",
+    }),
+    title: `Servicios y profesionales | ${brand?.name ?? "TurnosMerivo"}`,
     robots: { index: false, follow: false },
     referrer: "no-referrer",
   };
